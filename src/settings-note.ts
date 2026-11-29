@@ -1,38 +1,75 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-
-const INVALID_NAME = /[\\/:*?"<>|]/;
-const RESERVED_NAME = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
+import {
+  SETTINGS_NOTE_RECORD,
+  parseSettingsNoteConvention,
+  resolveSettingsNoteConvention,
+} from "./settings-note-convention";
 
 export function globalSettingsNotePath(value: unknown): string {
   if (value === null || value === undefined) return "index.md";
-  if (typeof value !== "object" || Array.isArray(value))
-    throw new Error("Invalid settings-note convention");
-  const record = value as Record<string, unknown>;
-  if (record.contract !== "book-structure/v2")
-    throw new Error("Unsupported settings-note convention");
-  const name = record.globalNote;
-  if (
-    typeof name !== "string" ||
-    !name.endsWith(".md") ||
-    name.length <= 3 ||
-    INVALID_NAME.test(name) ||
-    [...name].some((character) => character.charCodeAt(0) < 32) ||
-    RESERVED_NAME.test(name) ||
-    /[. ]\.md$/.test(name)
-  ) {
-    throw new Error("Invalid global settings-note filename");
-  }
-  return name;
+  return parseSettingsNoteConvention(value).globalNote;
 }
 
-export async function readGlobalSettingsNotePath(contentRoot: string): Promise<string> {
-  let raw: string;
+function inside(root: string, candidate: string) {
+  const relative = path.relative(root, candidate);
+  return (
+    relative !== "" &&
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative)
+  );
+}
+
+async function readRecord(root: string, relative: string): Promise<unknown> {
+  const candidate = path.resolve(root, relative);
+  if (!inside(path.resolve(root), candidate))
+    throw new Error("Record path must stay inside the content root");
+  let real: string;
   try {
-    raw = await fs.readFile(path.join(contentRoot, ".obsidian-to-quartz-workspace.json"), "utf8");
+    real = await fs.realpath(candidate);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return "index.md";
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
     throw error;
   }
-  return globalSettingsNotePath(JSON.parse(raw) as unknown);
+  if (!inside(await fs.realpath(root), real))
+    throw new Error("Record resolves outside the content root");
+  return JSON.parse(await fs.readFile(real, "utf8")) as unknown;
+}
+
+export async function readSettingsNoteConvention(
+  contentRoot: string,
+  recordPath = SETTINGS_NOTE_RECORD,
+) {
+  if (
+    typeof recordPath !== "string" ||
+    !recordPath ||
+    /[\\:]/.test(recordPath) ||
+    [...recordPath].some(
+      (character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127,
+    ) ||
+    recordPath.split("/").some((part) => !part || part === "." || part === "..") ||
+    path.posix.basename(recordPath) !== "plugin-settings.json" ||
+    !recordPath.includes("/")
+  ) {
+    throw new Error(
+      "Settings-note record must be a content-relative configuration-directory path ending in plugin-settings.json",
+    );
+  }
+
+  try {
+    const value = await readRecord(contentRoot, recordPath);
+    return resolveSettingsNoteConvention(value === undefined ? {} : { new: value });
+  } catch (error) {
+    throw new Error(
+      `Check ${recordPath}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+export async function readGlobalSettingsNotePath(
+  contentRoot: string,
+  recordPath = SETTINGS_NOTE_RECORD,
+): Promise<string> {
+  return (await readSettingsNoteConvention(contentRoot, recordPath)).globalNote;
 }

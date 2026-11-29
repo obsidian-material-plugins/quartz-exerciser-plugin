@@ -21,6 +21,10 @@ const translations = {
     placeholder: "Paste your program output here…",
     help: "○ stdout — Ordinary output\n› stdin — User input\n! stderr — Error output",
     annotation: "Start here.",
+    empty: "This example expects empty output.",
+    fallback: "Authored fallback text.",
+    mediaNoText: "This expected file has no text to compare.",
+    download: "Download expected file",
   },
   fi: {
     compare: "Vertaa tulostetta",
@@ -32,21 +36,16 @@ const translations = {
     placeholder: "Liitä ohjelman tuloste tähän…",
     help: "○ stdout — Normaali tuloste\n› stdin — Käyttäjän syöte\n! stderr — Virhetuloste",
     annotation: "Aloita tästä.",
+    empty: "Tässä esimerkissä odotetaan tyhjää tulostetta.",
+    fallback: "Tekijän määrittämä varateksti.",
+    mediaNoText: "Tiedostossa ei ole vertailtavaa tekstiä.",
+    download: "Lataa odotettu tiedosto",
   },
-};
-
-const extensionKind = (file) => {
-  const extension = file.split(".").pop()?.toLowerCase();
-  if (["png", "jpg", "jpeg", "gif", "webp", "svg", "avif"].includes(extension)) return "image";
-  if (["mp3", "wav", "ogg", "m4a", "flac", "aac"].includes(extension)) return "audio";
-  if (["mp4", "webm", "mov", "m4v", "ogv"].includes(extension)) return "video";
-  if (extension === "pdf") return "pdf";
-  return "other";
 };
 
 const addTerminal = (container, content, type) => {
   const pre = make("pre", `exercise-terminal exercise-terminal-${type}`);
-  const lines = (content || "").split("\n");
+  const lines = content.split("\n");
   for (const line of lines) {
     const marker = /^\[(stdout|stdin|stderr)\]\s?/.exec(line);
     const row = make(
@@ -65,7 +64,8 @@ const addTerminal = (container, content, type) => {
   container.append(pre);
 };
 
-const createComparison = (payload, example) => {
+const createComparison = (payload, example, origin) => {
+  if (example.state !== "text") return;
   const t = translations[payload.locale];
   const dialog = make("dialog", "exercise-comparison");
   const heading = make("header", "exercise-comparison-heading");
@@ -79,7 +79,7 @@ const createComparison = (payload, example) => {
   expectedWrap.append(make("strong", "", t.expected));
   const expected = make("textarea");
   expected.readOnly = true;
-  expected.value = example.resolvedContent || example.fallback || "";
+  expected.value = example.resolvedContent;
   expectedWrap.append(expected);
   const actualWrap = make("label", "exercise-comparison-field");
   actualWrap.append(make("strong", "", t.yours));
@@ -89,6 +89,8 @@ const createComparison = (payload, example) => {
   inputs.append(expectedWrap, actualWrap);
   const actions = make("div", "exercise-comparison-actions");
   const status = make("p", "exercise-muted", t.ready);
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
   const compare = make("button", "exercise-action", t.compareAction);
   compare.type = "button";
   const result = make("pre", "exercise-diff");
@@ -103,6 +105,18 @@ const createComparison = (payload, example) => {
     if (event.target === dialog) dialog.close();
   });
   document.body.append(dialog);
+  dialog.addEventListener(
+    "close",
+    () => {
+      dialog.remove();
+      if (origin.isConnected) origin.focus();
+    },
+    { once: true },
+  );
+  window.addCleanup(() => {
+    dialog.close();
+    dialog.remove();
+  });
   dialog.showModal();
 };
 
@@ -171,17 +185,22 @@ const renderOutput = (root, payload, selected) => {
   target.hidden = false;
   let active = 0;
   const render = () => {
+    const restoreFocus = target.contains(document.activeElement);
+    let activeTab;
     target.replaceChildren();
     const heading = make("header", "exercise-output-heading");
+    const example = association.examples[active];
     heading.append(make("strong", "", association.heading));
     const help = make("button", "exercise-help", "?");
     help.type = "button";
     help.title = translations[payload.locale].help;
     const compare = make("button", "exercise-action", translations[payload.locale].compare);
     compare.type = "button";
-    compare.addEventListener("click", () =>
-      createComparison(payload, association.examples[active]),
-    );
+    compare.disabled = example.state !== "text";
+    if (compare.disabled)
+      compare.title =
+        example.state === "unavailable" ? example.issue : translations[payload.locale].mediaNoText;
+    compare.addEventListener("click", () => createComparison(payload, example, compare));
     heading.append(help, compare);
     target.append(heading);
     if (association.examples.length > 1) {
@@ -189,6 +208,8 @@ const renderOutput = (root, payload, selected) => {
       association.examples.forEach((example, index) => {
         const tab = make("button", index === active ? "is-active" : "", example.label);
         tab.type = "button";
+        tab.setAttribute("aria-pressed", String(index === active));
+        if (index === active) activeTab = tab;
         tab.addEventListener("click", () => {
           active = index;
           render();
@@ -197,68 +218,51 @@ const renderOutput = (root, payload, selected) => {
       });
       target.append(tabs);
     }
-    target.append(make("code", "exercise-output-path", association.source));
-    const example = association.examples[active];
-    if (example.type === "file" && example.publicUrl) {
-      const kind = extensionKind(example.file || "");
+    target.append(make("code", "exercise-output-path", example.source));
+    if (example.state === "media") {
+      const kind = example.kind;
       const media = make("div", "exercise-media");
       let node;
       if (kind === "image") {
         node = document.createElement("img");
-        node.alt = example.file || "";
+        node.alt = example.file;
       } else if (kind === "audio" || kind === "video") {
         node = document.createElement(kind);
         node.controls = true;
       } else if (kind === "pdf") {
         node = document.createElement("iframe");
-        node.title = example.file || "PDF";
+        node.title = example.file;
       }
       if (node) {
         node.src = example.publicUrl;
         media.append(node);
         target.append(media);
-      } else if (example.fallback) addTerminal(target, example.fallback, "raw");
+      }
+      const download = make("a", "exercise-action", translations[payload.locale].download);
+      download.href = example.publicUrl;
+      download.download = example.file.split("/").pop();
+      download.dataset.routerIgnore = "";
+      target.append(
+        download,
+        make("p", "exercise-muted", translations[payload.locale].mediaNoText),
+      );
+    } else if (example.state === "unavailable") {
+      target.append(make("p", "exercise-muted", example.issue));
     } else {
-      addTerminal(target, example.resolvedContent || example.fallback || "", example.type);
+      if (example.fallbackUsed)
+        target.append(make("p", "exercise-muted", translations[payload.locale].fallback));
+      if (example.resolvedContent === "")
+        target.append(make("p", "exercise-muted", translations[payload.locale].empty));
+      else
+        addTerminal(
+          target,
+          example.resolvedContent,
+          example.type === "file" || example.fallbackUsed ? "raw" : example.type,
+        );
     }
+    if (restoreFocus) activeTab?.focus({ preventScroll: true });
   };
   render();
-};
-
-const buildTree = (root, payload, select) => {
-  const tree = {};
-  payload.files.forEach((file) => {
-    let cursor = tree;
-    const parts = file.path.split("/");
-    parts.forEach((part, index) => {
-      cursor[part] ||= index === parts.length - 1 ? { __file: file } : {};
-      cursor = cursor[part];
-    });
-  });
-  const renderBranch = (branch) => {
-    const list = make("ul", "exercise-tree-list");
-    Object.keys(branch)
-      .sort()
-      .forEach((name) => {
-        const value = branch[name];
-        const item = make("li");
-        if (value.__file) {
-          const button = make("button", "exercise-tree-file", name);
-          button.type = "button";
-          button.dataset.exercisePath = value.__file.path;
-          button.addEventListener("click", () => select(value.__file.path));
-          item.append(button);
-        } else {
-          const details = document.createElement("details");
-          details.open = true;
-          details.append(make("summary", "", name), renderBranch(value));
-          item.append(details);
-        }
-        list.append(item);
-      });
-    return list;
-  };
-  root.querySelector(".exercise-tree-body").replaceChildren(renderBranch(tree));
 };
 
 const setupViewer = (root) => {
@@ -270,46 +274,17 @@ const setupViewer = (root) => {
   } catch {
     return;
   }
+  // Quartz rewrites SSR links through its note slugger. Keep the actual archive
+  // route's case and punctuation, with the deployment prefix applied once.
+  root.querySelector("[data-exercise-archive]").href = payload.zipUrl;
   let selected = payload.entrypoint;
   let raw = false;
   let wrap = payload.wordWrap;
-  const open = [selected];
   const selector = root.querySelector("[data-exercise-selector]");
   payload.files.forEach((file) => selector.append(new Option(file.path, file.path)));
 
-  const renderTabs = () => {
-    const tabs = root.querySelector(".exercise-source-tabs");
-    tabs.replaceChildren();
-    open.forEach((filePath) => {
-      const file = payload.files.find((item) => item.path === filePath);
-      const tab = make(
-        "button",
-        filePath === selected ? "is-active" : "",
-        file?.basename || filePath,
-      );
-      tab.type = "button";
-      tab.addEventListener("click", () => select(filePath));
-      const close = make("span", "exercise-tab-close", "×");
-      close.setAttribute("aria-hidden", "true");
-      tab.append(close);
-      tab.addEventListener("auxclick", () => closeTab(filePath));
-      close.addEventListener("click", (event) => {
-        event.stopPropagation();
-        closeTab(filePath);
-      });
-      tabs.append(tab);
-    });
-  };
-  const closeTab = (filePath) => {
-    if (open.length === 1) return;
-    const index = open.indexOf(filePath);
-    if (index >= 0) open.splice(index, 1);
-    if (selected === filePath) selected = open[Math.max(0, index - 1)];
-    update();
-  };
   const select = (filePath) => {
     selected = filePath;
-    if (!open.includes(filePath)) open.push(filePath);
     update();
   };
   const update = () => {
@@ -323,12 +298,6 @@ const setupViewer = (root) => {
       panel.querySelector(".exercise-source")?.toggleAttribute("hidden", raw);
       panel.querySelector(".exercise-raw")?.toggleAttribute("hidden", !raw);
     });
-    root
-      .querySelectorAll(".exercise-tree-file")
-      .forEach((button) =>
-        button.classList.toggle("is-active", button.dataset.exercisePath === selected),
-      );
-    renderTabs();
     renderNotes(root, payload, selected);
     applyLineStates(root, payload, selected);
     renderOutput(root, payload, selected);
@@ -354,13 +323,14 @@ const setupViewer = (root) => {
     raw = !raw;
     update();
   });
-  buildTree(root, payload, select);
   update();
 };
 
 const initialize = () => document.querySelectorAll(".exercise-viewer").forEach(setupViewer);
 document.addEventListener("nav", initialize);
-window.addCleanup(() => document.removeEventListener("nav", initialize));
+// This resource persists across SPA navigation and can run before Quartz's
+// cleanup API is installed. Keep its initializer for the document lifetime;
+// dialogs register their own cleanup only when opened after initialization.
 initialize();
 
 export default "";

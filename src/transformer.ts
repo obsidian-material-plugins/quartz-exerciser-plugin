@@ -3,6 +3,7 @@ import type { Plugin } from "unified";
 import type { BuildCtx, QuartzTransformerPlugin } from "@quartz-community/types";
 import { parseExerciseFence, EXERCISE_ROOT } from "./config";
 import { loadViewerPayload } from "./model";
+import { exerciseDownloadPath } from "./downloads";
 import type { ExerciseViewerFile, ExerciseViewerPayload, QuartzExerciserOptions } from "./types";
 import viewerScript from "./components/scripts/viewer.inline";
 import viewerStyle from "./components/styles/viewer.scss";
@@ -30,7 +31,8 @@ const formatBytes = (size: number) => {
   return `${size} B`;
 };
 
-const preview = (file: ExerciseViewerFile, visible: boolean): Element => {
+const preview = (exercise: string, file: ExerciseViewerFile, visible: boolean): Element => {
+  const contentUrl = `/${exerciseDownloadPath(exercise, file.path)}`;
   const properties: Element["properties"] = {
     className: ["exercise-file-panel"],
     dataExerciseFile: file.path,
@@ -49,28 +51,28 @@ const preview = (file: ExerciseViewerFile, visible: boolean): Element => {
   if (file.kind === "image") {
     return element("section", properties, [
       element("div", { className: ["exercise-media"] }, [
-        element("img", { src: file.publicUrl, alt: file.basename, loading: "lazy" }),
+        element("img", { src: contentUrl, alt: file.basename, loading: "lazy" }),
       ]),
     ]);
   }
   if (file.kind === "audio") {
     return element("section", properties, [
       element("div", { className: ["exercise-media"] }, [
-        element("audio", { src: file.publicUrl, controls: true, preload: "metadata" }),
+        element("audio", { src: contentUrl, controls: true, preload: "metadata" }),
       ]),
     ]);
   }
   if (file.kind === "video") {
     return element("section", properties, [
       element("div", { className: ["exercise-media"] }, [
-        element("video", { src: file.publicUrl, controls: true, preload: "metadata" }),
+        element("video", { src: contentUrl, controls: true, preload: "metadata" }),
       ]),
     ]);
   }
   if (file.kind === "pdf") {
     return element("section", properties, [
       element("div", { className: ["exercise-media", "exercise-pdf"] }, [
-        element("iframe", { src: file.publicUrl, title: file.basename, loading: "lazy" }),
+        element("iframe", { src: contentUrl, title: file.basename, loading: "lazy" }),
       ]),
     ]);
   }
@@ -87,7 +89,12 @@ const preview = (file: ExerciseViewerFile, visible: boolean): Element => {
       ]),
       element(
         "a",
-        { className: ["exercise-action"], href: file.publicUrl, download: file.basename },
+        {
+          className: ["exercise-action"],
+          href: contentUrl,
+          download: file.basename,
+          dataRouterIgnore: true,
+        },
         [text("Download file")],
       ),
     ]),
@@ -117,7 +124,7 @@ const viewer = (payload: ExerciseViewerPayload): Element => {
   return element(
     "div",
     {
-      className: ["exercise-viewer", `exercise-layout-${payload.layout}`],
+      className: ["exercise-viewer"],
       dataExercisePayload: encoded,
       dataExerciseWrap: payload.wordWrap ? "true" : "false",
     },
@@ -128,19 +135,18 @@ const viewer = (payload: ExerciseViewerPayload): Element => {
           "a",
           {
             className: ["exercise-action"],
-            href: payload.zipUrl,
+            // Quartz resolves HTML links from the content root. The deployment
+            // prefix belongs only to URLs used directly by the browser payload.
+            href: `/exercises/${encodeURIComponent(payload.exercise)}.zip`,
+            dataExerciseArchive: true,
+            dataRouterIgnore: true,
             download: `${payload.exercise}.zip`,
           },
           [element("span", { ariaHidden: "true" }, [text("⇩")]), text(labels.downloadZip)],
         ),
       ]),
       element("div", { className: ["exercise-shell"] }, [
-        element("aside", { className: ["exercise-tree"], ariaLabel: labels.files }, [
-          element("strong", { className: ["exercise-tree-title"] }, [text(payload.exercise)]),
-          element("div", { className: ["exercise-tree-body"] }),
-        ]),
         element("div", { className: ["exercise-main"] }, [
-          element("div", { className: ["exercise-source-tabs"], role: "tablist" }),
           element("label", { className: ["exercise-selector"] }, [
             element("span", { className: ["sr-only"] }, [text(labels.files)]),
             element("select", { dataExerciseSelector: true }),
@@ -193,7 +199,9 @@ const viewer = (payload: ExerciseViewerPayload): Element => {
           element(
             "div",
             { className: ["exercise-previews"] },
-            payload.files.map((file) => preview(file, file.path === payload.entrypoint)),
+            payload.files.map((file) =>
+              preview(payload.exercise, file, file.path === payload.entrypoint),
+            ),
           ),
           element("div", { className: ["exercise-source-notes"], hidden: true }),
           element("div", { className: ["exercise-output"], hidden: true }),
@@ -226,7 +234,9 @@ const replaceExercises = async (ctx: BuildCtx, tree: Root, options: QuartzExerci
   for (const item of work) {
     const fence = parseExerciseFence(item.source);
     if (!fence) {
-      item.parent.children[item.index] = state("Invalid exercise path");
+      item.parent.children[item.index] = state(
+        "Invalid exercise placement. Check exercise, optional entrypoint and boolean word-wrap; paths must stay inside the project.",
+      );
       continue;
     }
     const payload = await loadViewerPayload(ctx, fence, options);

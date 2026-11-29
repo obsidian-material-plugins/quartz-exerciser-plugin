@@ -1,6 +1,6 @@
 import { QuartzTransformerPlugin, QuartzEmitterPlugin, QuartzConfig } from '@quartz-community/types';
 import { QuartzExerciserOptions, ExerciseFenceConfig, ExerciseManifest } from './types.js';
-export { ExerciseAnnotation, ExerciseFilePolicies, ExerciseHighlight, ExerciseHighlightRange, ExerciseLayout, ExerciseOutputAssociation, ExerciseOutputExample, ExerciseViewerFile, ExerciseViewerPayload, OutputType, ResolvedOutputAssociation, ResolvedOutputExample } from './types.js';
+export { ExerciseAnnotation, ExerciseFilePolicies, ExerciseHighlight, ExerciseHighlightRange, ExerciseOutputAssociation, ExerciseOutputExample, ExerciseViewerFile, ExerciseViewerPayload, OutputType, ResolvedOutputAssociation, ResolvedOutputExample } from './types.js';
 
 declare const transformer: QuartzTransformerPlugin<Partial<QuartzExerciserOptions>>;
 

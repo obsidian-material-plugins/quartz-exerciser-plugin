@@ -1,9 +1,8 @@
-export type ExerciseLayout = "ide" | "dropdown";
 export type OutputType = "normal" | "stderr" | "raw" | "file";
 
 export interface ExerciseFenceConfig {
   exercise: string;
-  layout: ExerciseLayout;
+
   entrypoint?: string;
   "word-wrap": boolean;
 }
@@ -58,6 +57,7 @@ export interface ExerciseManifest {
 export interface QuartzExerciserOptions {
   exerciseRoot: "assets/exercises";
   defaultPreviewLimitBytes: number;
+  settingsNoteConventionPath?: string;
 }
 
 export interface ExerciseViewerFile {
@@ -71,11 +71,15 @@ export interface ExerciseViewerFile {
   mime?: string;
 }
 
-export interface ResolvedOutputExample extends ExerciseOutputExample {
+export type ResolvedOutputExample = {
   label: string;
-  resolvedContent?: string;
-  publicUrl?: string;
-}
+  type: OutputType;
+  source: string;
+} & (
+  | { state: "text"; resolvedContent: string; fallbackUsed: boolean }
+  | { state: "media"; publicUrl: string; file: string; kind: ExerciseViewerFile["kind"] }
+  | { state: "unavailable"; issue: string }
+);
 
 export interface ResolvedOutputAssociation {
   source: string;
@@ -85,7 +89,7 @@ export interface ResolvedOutputAssociation {
 
 export interface ExerciseViewerPayload {
   exercise: string;
-  layout: ExerciseLayout;
+
   entrypoint: string;
   wordWrap: boolean;
   zipUrl: string;

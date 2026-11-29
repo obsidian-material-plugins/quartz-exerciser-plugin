@@ -9,11 +9,9 @@ import {
 
 describe("exercise configuration", () => {
   it("normalizes a valid fence and rejects traversal", () => {
-    expect(
-      parseExerciseFence("exercise: exercise-1\nlayout: dropdown\nentrypoint: src/Main.java"),
-    ).toEqual({
+    expect(parseExerciseFence("exercise: exercise-1\nentrypoint: src/Main.java")).toEqual({
       exercise: "exercise-1",
-      layout: "dropdown",
+
       entrypoint: "src/Main.java",
       "word-wrap": true,
     });
@@ -25,7 +23,7 @@ describe("exercise configuration", () => {
     expect(normalizeExerciseName("_template-exercise-1")).toBe("_template-exercise-1");
     expect(parseExerciseFence("exercise: _template-exercise-1")).toEqual({
       exercise: "_template-exercise-1",
-      layout: "ide",
+
       entrypoint: undefined,
       "word-wrap": true,
     });

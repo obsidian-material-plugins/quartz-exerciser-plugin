@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { readGlobalSettingsNotePath } from "./settings-note";
+import { exerciseDownloadPath } from "./downloads";
 import { minimatch } from "minimatch";
 import type { BuildCtx } from "@quartz-community/types";
 import {
@@ -19,6 +20,7 @@ import type {
   ExerciseViewerPayload,
   QuartzExerciserOptions,
   ResolvedOutputAssociation,
+  ResolvedOutputExample,
 } from "./types";
 
 const textExtensions = new Set([
@@ -170,37 +172,110 @@ const resolveOutputs = async (
   basePath: string,
   manifest: ExerciseManifest,
   localizedHeading: string,
+  allPaths: Set<string>,
+  visiblePaths: Set<string>,
+  previewLimit: number,
 ): Promise<ResolvedOutputAssociation[]> => {
   const associations: ResolvedOutputAssociation[] = [];
   for (const association of manifest.outputs) {
+    if (!visiblePaths.has(association.source)) continue;
     const examples: ResolvedOutputAssociation["examples"] = [];
     for (let index = 0; index < association.examples.length; index += 1) {
       const example = association.examples[index]!;
-      let resolvedContent = example.content;
-      if (example["content-file"]) {
-        try {
-          resolvedContent = await fs.readFile(
-            path.join(exerciseDirectory, example["content-file"]),
-            "utf8",
-          );
-        } catch {
-          resolvedContent = example.fallback;
-        }
+      const reference = example.type === "file" ? example.file : example["content-file"];
+      let source = `${EXERCISE_ROOT}/${exerciseName}/${reference ?? MANIFEST_FILE + " · pasted expected output"}`;
+      const info = { label: example.label ?? `Example ${index + 1}`, type: example.type, source };
+      const unavailable = (issue: string, allowFallback = true): ResolvedOutputExample =>
+        allowFallback && typeof example.fallback === "string"
+          ? {
+              ...info,
+              source: source + " · authored fallback",
+              state: "text",
+              resolvedContent: example.fallback,
+              fallbackUsed: true,
+            }
+          : { ...info, state: "unavailable", issue };
+      if (!reference) {
+        examples.push(
+          typeof example.content === "string"
+            ? { ...info, state: "text", resolvedContent: example.content, fallbackUsed: false }
+            : unavailable("No expected text or reference is configured for this example."),
+        );
+        continue;
       }
-      let publicUrl: string | undefined;
-      if (example.file) {
-        publicUrl = `${basePath}/${EXERCISE_ROOT}/${encodeURIComponent(exerciseName)}/${example.file
+      const relative = normalizeRelativePath(reference);
+      if (
+        !relative ||
+        relative
           .split("/")
-          .map(encodeURIComponent)
-          .join("/")}`;
+          .some(
+            (part) =>
+              part === "." ||
+              /[<>:"|?*]/.test(part) ||
+              [...part].some((character) => character.charCodeAt(0) < 32),
+          ) ||
+        relative.split("/")[0]!.toLowerCase() === MANIFEST_FILE
+      ) {
+        examples.push(unavailable("The expected file path is invalid or reserved.", false));
+        continue;
       }
-      if (example.type !== "file" || publicUrl || resolvedContent) {
-        examples.push({
-          ...example,
-          label: example.label ?? `Example ${index + 1}`,
-          resolvedContent,
-          publicUrl,
-        });
+      if (matchesAny(relative, manifest.files["exclude-from-quartz"])) {
+        examples.push(
+          unavailable(
+            "This expected file is excluded from publishing and downloads. It is not read.",
+            false,
+          ),
+        );
+        continue;
+      }
+      source = `${EXERCISE_ROOT}/${exerciseName}/${relative}`;
+      info.source = source;
+      // The complete inventory includes hidden references, but no links or directories.
+      if (!allPaths.has(relative)) {
+        examples.push(unavailable("The expected file is missing or unavailable."));
+        continue;
+      }
+      const absolute = safeManifestPath(exerciseDirectory, relative);
+      try {
+        if (
+          !absolute ||
+          !(await fs.realpath(absolute)).startsWith(
+            (await fs.realpath(exerciseDirectory)) + path.sep,
+          )
+        ) {
+          examples.push(unavailable("The expected file is outside the exercise.", false));
+          continue;
+        }
+        const stat = await fs.stat(absolute);
+        const details = classify(
+          relative,
+          stat.size,
+          previewLimit,
+          manifest.preview["ignore-size-limit"],
+        );
+        if (details.kind === "oversized") {
+          examples.push(
+            unavailable(
+              "The expected file exceeds the effective preview limit. Review project settings to allow a bypass.",
+            ),
+          );
+        } else if (details.kind === "text") {
+          const bytes = await fs.readFile(absolute);
+          if (!manifest.preview["ignore-size-limit"] && bytes.length > previewLimit) {
+            examples.push(unavailable("The expected file exceeds the effective preview limit."));
+          } else
+            examples.push({
+              ...info,
+              state: "text",
+              resolvedContent: bytes.toString("utf8"),
+              fallbackUsed: false,
+            });
+        } else if (example.type === "file") {
+          const publicUrl = `${basePath}/${exerciseDownloadPath(exerciseName, relative)}`;
+          examples.push({ ...info, state: "media", file: relative, kind: details.kind, publicUrl });
+        } else examples.push(unavailable("The expected reference is not a supported text file."));
+      } catch {
+        examples.push(unavailable("Could not read the expected file."));
       }
     }
     if (examples.length > 0) {
@@ -226,12 +301,19 @@ export const loadViewerPayload = async (
   if (!exerciseDirectory.startsWith(expectedPrefix)) return { error: "invalid" };
   try {
     if (!(await fs.stat(exerciseDirectory)).isDirectory()) return { error: "missing" };
+    // Reject directory-link escapes before reading the manifest or inventory.
+    if (
+      (await fs.realpath(exerciseDirectory)) !==
+      path.join(await fs.realpath(contentRoot), EXERCISE_ROOT, fence.exercise)
+    )
+      return { error: "invalid" };
   } catch {
     return { error: "missing" };
   }
 
   const manifest = await readExerciseManifest(exerciseDirectory);
-  const paths = (await listExercisePaths(exerciseDirectory)).filter(
+  const allPaths = await listExercisePaths(exerciseDirectory);
+  const paths = allPaths.filter(
     (relative) =>
       !matchesAny(relative, manifest.files["exclude-from-quartz"]) &&
       !matchesAny(relative, manifest.files["hide-from-preview"]),
@@ -239,7 +321,10 @@ export const loadViewerPayload = async (
   if (paths.length === 0) return { error: "empty" };
 
   let previewLimit = options.defaultPreviewLimitBytes || DEFAULT_PREVIEW_LIMIT_BYTES;
-  const globalNote = await readGlobalSettingsNotePath(contentRoot);
+  const globalNote = await readGlobalSettingsNotePath(
+    contentRoot,
+    options.settingsNoteConventionPath,
+  );
   try {
     previewLimit = parsePreviewLimit(
       await fs.readFile(path.join(contentRoot, globalNote), "utf8"),
@@ -260,10 +345,7 @@ export const loadViewerPayload = async (
       previewLimit,
       manifest.preview["ignore-size-limit"],
     );
-    const publicUrl = `${basePath}/${EXERCISE_ROOT}/${encodeURIComponent(fence.exercise)}/${relative
-      .split("/")
-      .map(encodeURIComponent)
-      .join("/")}`;
+    const publicUrl = `${basePath}/${exerciseDownloadPath(fence.exercise, relative)}`;
     let content: string | undefined;
     if (details.kind === "text") {
       try {
@@ -294,11 +376,14 @@ export const loadViewerPayload = async (
     basePath,
     manifest,
     locale === "fi" ? "Odotettu tuloste" : "Expected output",
+    new Set(allPaths),
+    new Set(paths),
+    previewLimit,
   );
 
   return {
     exercise: fence.exercise,
-    layout: fence.layout,
+
     entrypoint: selected,
     wordWrap: fence["word-wrap"],
     zipUrl: `${basePath}/exercises/${encodeURIComponent(fence.exercise)}.zip`,
