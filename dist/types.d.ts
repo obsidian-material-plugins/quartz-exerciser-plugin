@@ -1,8 +1,6 @@
-type ExerciseLayout = "ide" | "dropdown";
 type OutputType = "normal" | "stderr" | "raw" | "file";
 interface ExerciseFenceConfig {
     exercise: string;
-    layout: ExerciseLayout;
     entrypoint?: string;
     "word-wrap": boolean;
 }
@@ -51,6 +49,7 @@ interface ExerciseManifest {
 interface QuartzExerciserOptions {
     exerciseRoot: "assets/exercises";
     defaultPreviewLimitBytes: number;
+    settingsNoteConventionPath?: string;
 }
 interface ExerciseViewerFile {
     path: string;
@@ -62,11 +61,23 @@ interface ExerciseViewerFile {
     publicUrl?: string;
     mime?: string;
 }
-interface ResolvedOutputExample extends ExerciseOutputExample {
+type ResolvedOutputExample = {
     label: string;
-    resolvedContent?: string;
-    publicUrl?: string;
-}
+    type: OutputType;
+    source: string;
+} & ({
+    state: "text";
+    resolvedContent: string;
+    fallbackUsed: boolean;
+} | {
+    state: "media";
+    publicUrl: string;
+    file: string;
+    kind: ExerciseViewerFile["kind"];
+} | {
+    state: "unavailable";
+    issue: string;
+});
 interface ResolvedOutputAssociation {
     source: string;
     heading: string;
@@ -74,7 +85,6 @@ interface ResolvedOutputAssociation {
 }
 interface ExerciseViewerPayload {
     exercise: string;
-    layout: ExerciseLayout;
     entrypoint: string;
     wordWrap: boolean;
     zipUrl: string;
@@ -85,4 +95,4 @@ interface ExerciseViewerPayload {
     annotations: ExerciseAnnotation[];
 }
 
-export type { ExerciseAnnotation, ExerciseFenceConfig, ExerciseFilePolicies, ExerciseHighlight, ExerciseHighlightRange, ExerciseLayout, ExerciseManifest, ExerciseOutputAssociation, ExerciseOutputExample, ExerciseViewerFile, ExerciseViewerPayload, OutputType, QuartzExerciserOptions, ResolvedOutputAssociation, ResolvedOutputExample };
+export type { ExerciseAnnotation, ExerciseFenceConfig, ExerciseFilePolicies, ExerciseHighlight, ExerciseHighlightRange, ExerciseManifest, ExerciseOutputAssociation, ExerciseOutputExample, ExerciseViewerFile, ExerciseViewerPayload, OutputType, QuartzExerciserOptions, ResolvedOutputAssociation, ResolvedOutputExample };

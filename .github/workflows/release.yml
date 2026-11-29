@@ -22,6 +22,14 @@ jobs:
       - name: Use npm with trusted publishing support
         run: npm install --global npm@12.2.0
       - run: npm ci
+      - name: Verify package metadata and source
+        run: npm run check
+      - name: Build and verify the release bundle
+        run: |
+          npm run build
+          npm run check:viewer-package
+          npm pack --dry-run
+          git diff --exit-code -- dist/
       - name: Create Release PR or Publish
         uses: changesets/action@v1
         with:

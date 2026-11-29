@@ -178,6 +178,12 @@ export const readExerciseManifest = async (
 export const parseExerciseFence = (source: string): ExerciseFenceConfig | null => {
   try {
     const parsed = asObject(YAML.parse(source));
+    if (
+      Object.keys(parsed).some((key) => !["exercise", "entrypoint", "word-wrap"].includes(key)) ||
+      (parsed.entrypoint !== undefined && typeof parsed.entrypoint !== "string") ||
+      (parsed["word-wrap"] !== undefined && typeof parsed["word-wrap"] !== "boolean")
+    )
+      return null;
     const exercise = normalizeExerciseName(parsed.exercise);
     if (!exercise) return null;
     const entrypoint = asString(parsed.entrypoint);
@@ -185,7 +191,7 @@ export const parseExerciseFence = (source: string): ExerciseFenceConfig | null =
     if (entrypoint && !normalizedEntrypoint) return null;
     return {
       exercise,
-      layout: parsed.layout === "dropdown" ? "dropdown" : "ide",
+
       entrypoint: normalizedEntrypoint ?? undefined,
       "word-wrap": parsed["word-wrap"] !== false,
     };

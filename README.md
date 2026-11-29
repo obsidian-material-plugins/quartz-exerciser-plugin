@@ -44,13 +44,12 @@ The Obsidian creation workflow generates the fence at the current cursor:
 ````markdown
 ```exercise
 exercise: hello-world
-layout: ide
 entrypoint: src/Main.java
 word-wrap: true
 ```
 ````
 
-`layout` accepts `ide` or `dropdown`. Both are responsive; the IDE layout automatically becomes compact in a narrow viewport. `entrypoint` is optional and `word-wrap` defaults to `true`.
+Choose files using the labelled selector. `entrypoint` is optional and `word-wrap` defaults to `true`.
 
 Project-owned behavior lives in `content/assets/exercises/<name>/.exercise.yml`:
 
@@ -86,11 +85,35 @@ annotations:
 
 The sidecar is never rendered, published as an asset, or included in ZIP files. Preview-hidden files remain in downloads. Quartz-excluded files do not.
 
+Individual downloads preserve authored filenames and source bytes, including
+Markdown and names with spaces or capitals. They use Exerciser-owned routes rather
+than rendered note routes. Explicit export annotations apply to both individual
+downloads and ZIPs. Excluded files and the sidecar are never emitted there.
+
+During watch builds, ZIPs refresh from current project files. Removing or renaming
+a project removes only its unchanged ZIP from the same emitter/build context;
+unrelated or externally changed output is preserved. Source inventory failures
+stop cleanup rather than being treated as an empty project collection.
+
+In the tested Quartz 5 host, edits to exercise assets can leave an already rendered
+page preview cached even when its ZIP updates. Manifest publication policies are
+also selected before the initial content scan. Use a clean build after source or
+manifest changes to verify the published viewer and downloads; restart the watcher
+after changing publication exclusions. Full watch parity remains under verification.
+
+Expected-output references may use preview-hidden files, while excluded files are
+never read or offered for download. References obey the effective preview size
+limit unless the project explicitly bypasses it. Empty expected text stays empty;
+missing, unreadable or oversized references show their authored fallback or an
+unavailable explanation. Media files have previews/downloads and no text comparison.
+Comparison uses the exact resolved text, including spaces and the final newline.
+
 The fence, manifest, and preview-limit formats are versioned in the shared [plugin contract catalog](https://github.com/obsidian-material-plugins/plugin-contracts). Unsupported `.exercise.yml` versions fail the build so a newer contract is never interpreted as version 1.
 
 ## Viewer behavior
 
-- IDE tree/tabs and explicit compact dropdown views
+- Uses the locally selected `exercise-fence/v2` draft; publication is separate.
+- Labelled file selection with responsive previews
 - host syntax highlighting, raw view, line numbers, wrap toggle, and per-file download
 - line-range focus, notes, accent colors, and annotations
 - image, audio, video, and PDF previews
@@ -99,7 +122,14 @@ The fence, manifest, and preview-limit formats are versioned in the shared [plug
 - light, dark, narrow, and forced-colors styling
 - English and Finnish viewer strings selected from the Quartz locale
 
-The global settings note may set `exercise-preview-size-limit` as positive bytes or as `KB`, `MB`, or `GB`. The portable `book-structure/v2` record selects its root filename; without that record, the plugin reads `content/index.md`. The setting is global-only. Missing or malformed values use the configured fallback, which defaults to **50 MB**.
+The global settings note selected by `settings-note-convention/v1` may set `exercise-preview-size-limit` as positive bytes or a value such as `25 MB`. Only the configuration-directory `plugin-settings.json` record is read; an absent record uses root `index.md`. Invalid current records report selection unavailable. Old root records are inert. This setting is global-only; missing or malformed values use **50 MiB**. A manifest may bypass the limit for one exercise. The current reader declares `exercise-preview-limit/v3`; previously published versions remain historical.
+
+For a custom Obsidian configuration directory, set `settingsNoteConventionPath`
+in this plugin's Quartz options, for example `.vault-config/plugin-settings.json`.
+The path must remain inside the content root, including after resolving links.
+Exclude that configuration directory from publication. Canonical staging through
+Root Books Workspace omits the selected directory and presents settings notes
+as `index.md`, so the staged viewer needs no custom record path.
 
 ## Development
 
@@ -114,3 +144,5 @@ Tests, including pre-glob exclusion and ZIP integration tests, remain in this re
 ## License
 
 MIT
+
+The shared preview limit is global-only and overrides defaultPreviewLimitBytes when valid. With no valid shared value, Quartz uses its configured host fallback (50 MiB by default); a customized fallback can deliberately differ from Obsidian. hide-from-preview affects the viewer only, while exclude-from-quartz omits files from publication and exercise ZIPs. Neither policy should be inferred from navigation-only hiding.

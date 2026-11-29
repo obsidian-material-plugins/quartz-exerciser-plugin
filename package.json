@@ -1,6 +1,6 @@
 {
   "name": "@obsidian-material-plugins/quartz-exerciser-plugin",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Responsive, read-only exercise project viewer for Quartz 5.",
   "type": "module",
   "license": "MIT",
@@ -9,10 +9,10 @@
     "url": "git+https://github.com/obsidian-material-plugins/quartz-exerciser-plugin.git"
   },
   "pluginContracts": {
-    "book-structure": 2,
-    "exercise-fence": 1,
+    "settings-note-convention": 1,
+    "exercise-fence": 2,
     "exercise-manifest": 1,
-    "exercise-preview-limit": 2
+    "exercise-preview-limit": 3
   },
   "keywords": [
     "quartz",
@@ -42,6 +42,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "tsup",
+    "check:viewer-package": "node scripts/check-viewer-package.mjs",
     "dev": "tsup --watch",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier . --check",
@@ -93,14 +94,15 @@
       "transformer",
       "emitter"
     ],
-    "version": "0.3.0",
+    "version": "0.4.0",
     "quartzVersion": ">=5.0.0",
     "dependencies": [],
     "defaultOrder": 10,
     "defaultEnabled": true,
     "defaultOptions": {
       "exerciseRoot": "assets/exercises",
-      "defaultPreviewLimitBytes": 52428800
+      "defaultPreviewLimitBytes": 52428800,
+      "settingsNoteConventionPath": ".obsidian/plugin-settings.json"
     },
     "quartz.configSchema": {
       "exerciseRoot": {
@@ -108,6 +110,9 @@
       },
       "defaultPreviewLimitBytes": {
         "type": "number"
+      },
+      "settingsNoteConventionPath": {
+        "type": "string"
       }
     }
   },

@@ -1,6 +1,7 @@
 import { createRequire } from 'module';
-import fs3 from 'fs/promises';
-import path4 from 'path';
+import fs4 from 'fs/promises';
+import path6 from 'path';
+import { createHash } from 'crypto';
 
 const require$1 = createRequire(import.meta.url);
 var __create = Object.create;
@@ -94,13 +95,13 @@ var require_identity = __commonJS({
 // node_modules/yaml/dist/visit.js
 var require_visit = __commonJS({
   "node_modules/yaml/dist/visit.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var BREAK = /* @__PURE__ */ Symbol("break visit");
     var SKIP = /* @__PURE__ */ Symbol("skip children");
     var REMOVE = /* @__PURE__ */ Symbol("remove node");
     function visit(node, visitor) {
       const visitor_ = initVisitor(visitor);
-      if (identity.isDocument(node)) {
+      if (identity2.isDocument(node)) {
         const cd = visit_(null, node.contents, visitor_, Object.freeze([node]));
         if (cd === REMOVE)
           node.contents = null;
@@ -110,17 +111,17 @@ var require_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP;
     visit.REMOVE = REMOVE;
-    function visit_(key, node, visitor, path7) {
-      const ctrl = callVisitor(key, node, visitor, path7);
-      if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path7, ctrl);
-        return visit_(key, ctrl, visitor, path7);
+    function visit_(key, node, visitor, path8) {
+      const ctrl = callVisitor(key, node, visitor, path8);
+      if (identity2.isNode(ctrl) || identity2.isPair(ctrl)) {
+        replaceNode(key, path8, ctrl);
+        return visit_(key, ctrl, visitor, path8);
       }
       if (typeof ctrl !== "symbol") {
-        if (identity.isCollection(node)) {
-          path7 = Object.freeze(path7.concat(node));
+        if (identity2.isCollection(node)) {
+          path8 = Object.freeze(path8.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = visit_(i, node.items[i], visitor, path7);
+            const ci = visit_(i, node.items[i], visitor, path8);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -130,14 +131,14 @@ var require_visit = __commonJS({
               i -= 1;
             }
           }
-        } else if (identity.isPair(node)) {
-          path7 = Object.freeze(path7.concat(node));
-          const ck = visit_("key", node.key, visitor, path7);
+        } else if (identity2.isPair(node)) {
+          path8 = Object.freeze(path8.concat(node));
+          const ck = visit_("key", node.key, visitor, path8);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = visit_("value", node.value, visitor, path7);
+          const cv = visit_("value", node.value, visitor, path8);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -148,7 +149,7 @@ var require_visit = __commonJS({
     }
     async function visitAsync(node, visitor) {
       const visitor_ = initVisitor(visitor);
-      if (identity.isDocument(node)) {
+      if (identity2.isDocument(node)) {
         const cd = await visitAsync_(null, node.contents, visitor_, Object.freeze([node]));
         if (cd === REMOVE)
           node.contents = null;
@@ -158,17 +159,17 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node, visitor, path7) {
-      const ctrl = await callVisitor(key, node, visitor, path7);
-      if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path7, ctrl);
-        return visitAsync_(key, ctrl, visitor, path7);
+    async function visitAsync_(key, node, visitor, path8) {
+      const ctrl = await callVisitor(key, node, visitor, path8);
+      if (identity2.isNode(ctrl) || identity2.isPair(ctrl)) {
+        replaceNode(key, path8, ctrl);
+        return visitAsync_(key, ctrl, visitor, path8);
       }
       if (typeof ctrl !== "symbol") {
-        if (identity.isCollection(node)) {
-          path7 = Object.freeze(path7.concat(node));
+        if (identity2.isCollection(node)) {
+          path8 = Object.freeze(path8.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = await visitAsync_(i, node.items[i], visitor, path7);
+            const ci = await visitAsync_(i, node.items[i], visitor, path8);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -178,14 +179,14 @@ var require_visit = __commonJS({
               i -= 1;
             }
           }
-        } else if (identity.isPair(node)) {
-          path7 = Object.freeze(path7.concat(node));
-          const ck = await visitAsync_("key", node.key, visitor, path7);
+        } else if (identity2.isPair(node)) {
+          path8 = Object.freeze(path8.concat(node));
+          const ck = await visitAsync_("key", node.key, visitor, path8);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = await visitAsync_("value", node.value, visitor, path7);
+          const cv = await visitAsync_("value", node.value, visitor, path8);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -212,34 +213,34 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node, visitor, path7) {
+    function callVisitor(key, node, visitor, path8) {
       if (typeof visitor === "function")
-        return visitor(key, node, path7);
-      if (identity.isMap(node))
-        return visitor.Map?.(key, node, path7);
-      if (identity.isSeq(node))
-        return visitor.Seq?.(key, node, path7);
-      if (identity.isPair(node))
-        return visitor.Pair?.(key, node, path7);
-      if (identity.isScalar(node))
-        return visitor.Scalar?.(key, node, path7);
-      if (identity.isAlias(node))
-        return visitor.Alias?.(key, node, path7);
+        return visitor(key, node, path8);
+      if (identity2.isMap(node))
+        return visitor.Map?.(key, node, path8);
+      if (identity2.isSeq(node))
+        return visitor.Seq?.(key, node, path8);
+      if (identity2.isPair(node))
+        return visitor.Pair?.(key, node, path8);
+      if (identity2.isScalar(node))
+        return visitor.Scalar?.(key, node, path8);
+      if (identity2.isAlias(node))
+        return visitor.Alias?.(key, node, path8);
       return void 0;
     }
-    function replaceNode(key, path7, node) {
-      const parent = path7[path7.length - 1];
-      if (identity.isCollection(parent)) {
+    function replaceNode(key, path8, node) {
+      const parent = path8[path8.length - 1];
+      if (identity2.isCollection(parent)) {
         parent.items[key] = node;
-      } else if (identity.isPair(parent)) {
+      } else if (identity2.isPair(parent)) {
         if (key === "key")
           parent.key = node;
         else
           parent.value = node;
-      } else if (identity.isDocument(parent)) {
+      } else if (identity2.isDocument(parent)) {
         parent.contents = node;
       } else {
-        const pt = identity.isAlias(parent) ? "alias" : "scalar";
+        const pt = identity2.isAlias(parent) ? "alias" : "scalar";
         throw new Error(`Cannot replace node with ${pt} parent`);
       }
     }
@@ -251,7 +252,7 @@ var require_visit = __commonJS({
 // node_modules/yaml/dist/doc/directives.js
 var require_directives = __commonJS({
   "node_modules/yaml/dist/doc/directives.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var visit = require_visit();
     var escapeChars = {
       "!": "%21",
@@ -394,10 +395,10 @@ var require_directives = __commonJS({
         const lines = this.yaml.explicit ? [`%YAML ${this.yaml.version || "1.2"}`] : [];
         const tagEntries = Object.entries(this.tags);
         let tagNames;
-        if (doc && tagEntries.length > 0 && identity.isNode(doc.contents)) {
+        if (doc && tagEntries.length > 0 && identity2.isNode(doc.contents)) {
           const tags = {};
           visit.visit(doc.contents, (_key, node) => {
-            if (identity.isNode(node) && node.tag)
+            if (identity2.isNode(node) && node.tag)
               tags[node.tag] = true;
           });
           tagNames = Object.keys(tags);
@@ -421,7 +422,7 @@ var require_directives = __commonJS({
 // node_modules/yaml/dist/doc/anchors.js
 var require_anchors = __commonJS({
   "node_modules/yaml/dist/doc/anchors.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var visit = require_visit();
     function anchorIsValid(anchor) {
       if (/[\x00-\x19\s,[\]{}]/.test(anchor)) {
@@ -468,7 +469,7 @@ var require_anchors = __commonJS({
         setAnchors: () => {
           for (const source of aliasObjects) {
             const ref = sourceObjects.get(source);
-            if (typeof ref === "object" && ref.anchor && (identity.isScalar(ref.node) || identity.isCollection(ref.node))) {
+            if (typeof ref === "object" && ref.anchor && (identity2.isScalar(ref.node) || identity2.isCollection(ref.node))) {
               ref.node.anchor = ref.anchor;
             } else {
               const error = new Error("Failed to resolve repeated object (this should not happen)");
@@ -539,12 +540,12 @@ var require_applyReviver = __commonJS({
 // node_modules/yaml/dist/nodes/toJS.js
 var require_toJS = __commonJS({
   "node_modules/yaml/dist/nodes/toJS.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     function toJS(value, arg, ctx) {
       if (Array.isArray(value))
         return value.map((v, i) => toJS(v, String(i), ctx));
       if (value && typeof value.toJSON === "function") {
-        if (!ctx || !identity.hasAnchor(value))
+        if (!ctx || !identity2.hasAnchor(value))
           return value.toJSON(arg, ctx);
         const data = { aliasCount: 0, count: 1, res: void 0 };
         ctx.anchors.set(value, data);
@@ -569,11 +570,11 @@ var require_toJS = __commonJS({
 var require_Node = __commonJS({
   "node_modules/yaml/dist/nodes/Node.js"(exports) {
     var applyReviver = require_applyReviver();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var toJS = require_toJS();
     var NodeBase = class {
       constructor(type) {
-        Object.defineProperty(this, identity.NODE_TYPE, { value: type });
+        Object.defineProperty(this, identity2.NODE_TYPE, { value: type });
       }
       /** Create a copy of this node.  */
       clone() {
@@ -584,7 +585,7 @@ var require_Node = __commonJS({
       }
       /** A plain JavaScript representation of this node. */
       toJS(doc, { mapAsMap, maxAliasCount, onAnchor, reviver } = {}) {
-        if (!identity.isDocument(doc))
+        if (!identity2.isDocument(doc))
           throw new TypeError("A document argument is required");
         const ctx = {
           anchors: /* @__PURE__ */ new Map(),
@@ -610,12 +611,12 @@ var require_Alias = __commonJS({
   "node_modules/yaml/dist/nodes/Alias.js"(exports) {
     var anchors = require_anchors();
     var visit = require_visit();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Node = require_Node();
     var toJS = require_toJS();
     var Alias = class extends Node.NodeBase {
       constructor(source) {
-        super(identity.ALIAS);
+        super(identity2.ALIAS);
         this.source = source;
         Object.defineProperty(this, "tag", {
           set() {
@@ -637,7 +638,7 @@ var require_Alias = __commonJS({
           nodes = [];
           visit.visit(doc, {
             Node: (_key, node) => {
-              if (identity.isAlias(node) || identity.hasAnchor(node))
+              if (identity2.isAlias(node) || identity2.hasAnchor(node))
                 nodes.push(node);
             }
           });
@@ -699,11 +700,11 @@ var require_Alias = __commonJS({
       }
     };
     function getAliasCount(doc, node, anchors2) {
-      if (identity.isAlias(node)) {
+      if (identity2.isAlias(node)) {
         const source = node.resolve(doc);
         const anchor = anchors2 && source && anchors2.get(source);
         return anchor ? anchor.count * anchor.aliasCount : 0;
-      } else if (identity.isCollection(node)) {
+      } else if (identity2.isCollection(node)) {
         let count = 0;
         for (const item of node.items) {
           const c = getAliasCount(doc, item, anchors2);
@@ -711,7 +712,7 @@ var require_Alias = __commonJS({
             count = c;
         }
         return count;
-      } else if (identity.isPair(node)) {
+      } else if (identity2.isPair(node)) {
         const kc = getAliasCount(doc, node.key, anchors2);
         const vc = getAliasCount(doc, node.value, anchors2);
         return Math.max(kc, vc);
@@ -725,13 +726,13 @@ var require_Alias = __commonJS({
 // node_modules/yaml/dist/nodes/Scalar.js
 var require_Scalar = __commonJS({
   "node_modules/yaml/dist/nodes/Scalar.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Node = require_Node();
     var toJS = require_toJS();
     var isScalarValue = (value) => !value || typeof value !== "function" && typeof value !== "object";
     var Scalar = class extends Node.NodeBase {
       constructor(value) {
-        super(identity.SCALAR);
+        super(identity2.SCALAR);
         this.value = value;
       }
       toJSON(arg, ctx) {
@@ -755,7 +756,7 @@ var require_Scalar = __commonJS({
 var require_createNode = __commonJS({
   "node_modules/yaml/dist/doc/createNode.js"(exports) {
     var Alias = require_Alias();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var defaultTagPrefix = "tag:yaml.org,2002:";
     function findTagObject(value, tagName, tags) {
@@ -769,12 +770,12 @@ var require_createNode = __commonJS({
       return tags.find((t) => t.identify?.(value) && !t.format);
     }
     function createNode(value, tagName, ctx) {
-      if (identity.isDocument(value))
+      if (identity2.isDocument(value))
         value = value.contents;
-      if (identity.isNode(value))
+      if (identity2.isNode(value))
         return value;
-      if (identity.isPair(value)) {
-        const map = ctx.schema[identity.MAP].createNode?.(ctx.schema, null, ctx);
+      if (identity2.isPair(value)) {
+        const map = ctx.schema[identity2.MAP].createNode?.(ctx.schema, null, ctx);
         map.items.push(value);
         return map;
       }
@@ -806,7 +807,7 @@ var require_createNode = __commonJS({
             ref.node = node2;
           return node2;
         }
-        tagObj = value instanceof Map ? schema[identity.MAP] : Symbol.iterator in Object(value) ? schema[identity.SEQ] : schema[identity.MAP];
+        tagObj = value instanceof Map ? schema[identity2.MAP] : Symbol.iterator in Object(value) ? schema[identity2.SEQ] : schema[identity2.MAP];
       }
       if (onTagObj) {
         onTagObj(tagObj);
@@ -829,12 +830,12 @@ var require_createNode = __commonJS({
 var require_Collection = __commonJS({
   "node_modules/yaml/dist/nodes/Collection.js"(exports) {
     var createNode = require_createNode();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Node = require_Node();
-    function collectionFromPath(schema, path7, value) {
+    function collectionFromPath(schema, path8, value) {
       let v = value;
-      for (let i = path7.length - 1; i >= 0; --i) {
-        const k = path7[i];
+      for (let i = path8.length - 1; i >= 0; --i) {
+        const k = path8[i];
         if (typeof k === "number" && Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v;
@@ -853,7 +854,7 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
-    var isEmptyPath = (path7) => path7 == null || typeof path7 === "object" && !!path7[Symbol.iterator]().next().done;
+    var isEmptyPath = (path8) => path8 == null || typeof path8 === "object" && !!path8[Symbol.iterator]().next().done;
     var Collection = class extends Node.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -873,7 +874,7 @@ var require_Collection = __commonJS({
         const copy = Object.create(Object.getPrototypeOf(this), Object.getOwnPropertyDescriptors(this));
         if (schema)
           copy.schema = schema;
-        copy.items = copy.items.map((it) => identity.isNode(it) || identity.isPair(it) ? it.clone(schema) : it);
+        copy.items = copy.items.map((it) => identity2.isNode(it) || identity2.isPair(it) ? it.clone(schema) : it);
         if (this.range)
           copy.range = this.range.slice();
         return copy;
@@ -883,13 +884,13 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path7, value) {
-        if (isEmptyPath(path7))
+      addIn(path8, value) {
+        if (isEmptyPath(path8))
           this.add(value);
         else {
-          const [key, ...rest] = path7;
+          const [key, ...rest] = path8;
           const node = this.get(key, true);
-          if (identity.isCollection(node))
+          if (identity2.isCollection(node))
             node.addIn(rest, value);
           else if (node === void 0 && this.schema)
             this.set(key, collectionFromPath(this.schema, rest, value));
@@ -901,12 +902,12 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path7) {
-        const [key, ...rest] = path7;
+      deleteIn(path8) {
+        const [key, ...rest] = path8;
         if (rest.length === 0)
           return this.delete(key);
         const node = this.get(key, true);
-        if (identity.isCollection(node))
+        if (identity2.isCollection(node))
           return node.deleteIn(rest);
         else
           throw new Error(`Expected YAML collection at ${key}. Remaining path: ${rest}`);
@@ -916,43 +917,43 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path7, keepScalar) {
-        const [key, ...rest] = path7;
+      getIn(path8, keepScalar) {
+        const [key, ...rest] = path8;
         const node = this.get(key, true);
         if (rest.length === 0)
-          return !keepScalar && identity.isScalar(node) ? node.value : node;
+          return !keepScalar && identity2.isScalar(node) ? node.value : node;
         else
-          return identity.isCollection(node) ? node.getIn(rest, keepScalar) : void 0;
+          return identity2.isCollection(node) ? node.getIn(rest, keepScalar) : void 0;
       }
       hasAllNullValues(allowScalar) {
         return this.items.every((node) => {
-          if (!identity.isPair(node))
+          if (!identity2.isPair(node))
             return false;
           const n = node.value;
-          return n == null || allowScalar && identity.isScalar(n) && n.value == null && !n.commentBefore && !n.comment && !n.tag;
+          return n == null || allowScalar && identity2.isScalar(n) && n.value == null && !n.commentBefore && !n.comment && !n.tag;
         });
       }
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path7) {
-        const [key, ...rest] = path7;
+      hasIn(path8) {
+        const [key, ...rest] = path8;
         if (rest.length === 0)
           return this.has(key);
         const node = this.get(key, true);
-        return identity.isCollection(node) ? node.hasIn(rest) : false;
+        return identity2.isCollection(node) ? node.hasIn(rest) : false;
       }
       /**
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path7, value) {
-        const [key, ...rest] = path7;
+      setIn(path8, value) {
+        const [key, ...rest] = path8;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
           const node = this.get(key, true);
-          if (identity.isCollection(node))
+          if (identity2.isCollection(node))
             node.setIn(rest, value);
           else if (node === void 0 && this.schema)
             this.set(key, collectionFromPath(this.schema, rest, value));
@@ -1404,7 +1405,7 @@ ${indent}`);
 var require_stringify = __commonJS({
   "node_modules/yaml/dist/stringify/stringify.js"(exports) {
     var anchors = require_anchors();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var stringifyComment = require_stringifyComment();
     var stringifyString = require_stringifyString();
     function createStringifyContext(doc, options) {
@@ -1457,7 +1458,7 @@ var require_stringify = __commonJS({
       }
       let tagObj = void 0;
       let obj;
-      if (identity.isScalar(item)) {
+      if (identity2.isScalar(item)) {
         obj = item.value;
         let match2 = tags.filter((t) => t.identify?.(obj));
         if (match2.length > 1) {
@@ -1480,7 +1481,7 @@ var require_stringify = __commonJS({
       if (!doc.directives)
         return "";
       const props = [];
-      const anchor = (identity.isScalar(node) || identity.isCollection(node)) && node.anchor;
+      const anchor = (identity2.isScalar(node) || identity2.isCollection(node)) && node.anchor;
       if (anchor && anchors.anchorIsValid(anchor)) {
         anchors$1.add(anchor);
         props.push(`&${anchor}`);
@@ -1491,9 +1492,9 @@ var require_stringify = __commonJS({
       return props.join(" ");
     }
     function stringify(item, ctx, onComment, onChompKeep) {
-      if (identity.isPair(item))
+      if (identity2.isPair(item))
         return item.toString(ctx, onComment, onChompKeep);
-      if (identity.isAlias(item)) {
+      if (identity2.isAlias(item)) {
         if (ctx.doc.directives)
           return item.toString(ctx);
         if (ctx.resolvedAliases?.has(item)) {
@@ -1507,15 +1508,15 @@ var require_stringify = __commonJS({
         }
       }
       let tagObj = void 0;
-      const node = identity.isNode(item) ? item : ctx.doc.createNode(item, { onTagObj: (o) => tagObj = o });
+      const node = identity2.isNode(item) ? item : ctx.doc.createNode(item, { onTagObj: (o) => tagObj = o });
       tagObj ?? (tagObj = getTagObject(ctx.doc.schema.tags, node));
       const props = stringifyProps(node, tagObj, ctx);
       if (props.length > 0)
         ctx.indentAtStart = (ctx.indentAtStart ?? 0) + props.length + 1;
-      const str = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
+      const str = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity2.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
       if (!props)
         return str;
-      return identity.isScalar(node) || str[0] === "{" || str[0] === "[" ? `${props} ${str}` : `${props}
+      return identity2.isScalar(node) || str[0] === "{" || str[0] === "[" ? `${props} ${str}` : `${props}
 ${ctx.indent}${str}`;
     }
     exports.createStringifyContext = createStringifyContext;
@@ -1526,23 +1527,23 @@ ${ctx.indent}${str}`;
 // node_modules/yaml/dist/stringify/stringifyPair.js
 var require_stringifyPair = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyPair.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var stringify = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
       const { allNullValues, doc, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
-      let keyComment = identity.isNode(key) && key.comment || null;
+      let keyComment = identity2.isNode(key) && key.comment || null;
       if (simpleKeys) {
         if (keyComment) {
           throw new Error("With simple keys, key nodes cannot have comments");
         }
-        if (identity.isCollection(key) || !identity.isNode(key) && typeof key === "object") {
+        if (identity2.isCollection(key) || !identity2.isNode(key) && typeof key === "object") {
           const msg = "With simple keys, collection cannot be used as a key value";
           throw new Error(msg);
         }
       }
-      let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity.isCollection(key) || (identity.isScalar(key) ? key.type === Scalar.Scalar.BLOCK_FOLDED || key.type === Scalar.Scalar.BLOCK_LITERAL : typeof key === "object"));
+      let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity2.isCollection(key) || (identity2.isScalar(key) ? key.type === Scalar.Scalar.BLOCK_FOLDED || key.type === Scalar.Scalar.BLOCK_LITERAL : typeof key === "object"));
       ctx = Object.assign({}, ctx, {
         allNullValues: false,
         implicitKey: !explicitKey && (simpleKeys || !allNullValues),
@@ -1583,7 +1584,7 @@ ${indent}:`;
           str += stringifyComment.lineComment(str, ctx.indent, commentString(keyComment));
       }
       let vsb, vcb, valueComment;
-      if (identity.isNode(value)) {
+      if (identity2.isNode(value)) {
         vsb = !!value.spaceBefore;
         vcb = value.commentBefore;
         valueComment = value.comment;
@@ -1595,10 +1596,10 @@ ${indent}:`;
           value = doc.createNode(value);
       }
       ctx.implicitKey = false;
-      if (!explicitKey && !keyComment && identity.isScalar(value))
+      if (!explicitKey && !keyComment && identity2.isScalar(value))
         ctx.indentAtStart = str.length + 1;
       chompKeep = false;
-      if (!indentSeq && indentStep.length >= 2 && !ctx.inFlow && !explicitKey && identity.isSeq(value) && !value.flow && !value.tag && !value.anchor) {
+      if (!indentSeq && indentStep.length >= 2 && !ctx.inFlow && !explicitKey && identity2.isSeq(value) && !value.flow && !value.tag && !value.anchor) {
         ctx.indent = ctx.indent.substring(2);
       }
       let valueCommentDone = false;
@@ -1618,7 +1619,7 @@ ${stringifyComment.indentComment(cs, ctx.indent)}`;
           ws += `
 ${ctx.indent}`;
         }
-      } else if (!explicitKey && identity.isCollection(value)) {
+      } else if (!explicitKey && identity2.isCollection(value)) {
         const vs0 = valueStr[0];
         const nl0 = valueStr.indexOf("\n");
         const hasNewline = nl0 !== -1;
@@ -1679,7 +1680,7 @@ var require_log = __commonJS({
 // node_modules/yaml/dist/schema/yaml-1.1/merge.js
 var require_merge = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var MERGE_KEY = "<<";
     var merge = {
@@ -1692,10 +1693,10 @@ var require_merge = __commonJS({
       }),
       stringify: () => MERGE_KEY
     };
-    var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
+    var isMergeKey = (ctx, key) => (merge.identify(key) || identity2.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
     function addMergeToJSMap(ctx, map, value) {
       const source = resolveAliasValue(ctx, value);
-      if (identity.isSeq(source))
+      if (identity2.isSeq(source))
         for (const it of source.items)
           mergeValue(ctx, map, it);
       else if (Array.isArray(source))
@@ -1706,7 +1707,7 @@ var require_merge = __commonJS({
     }
     function mergeValue(ctx, map, value) {
       const source = resolveAliasValue(ctx, value);
-      if (!identity.isMap(source))
+      if (!identity2.isMap(source))
         throw new Error("Merge sources must be maps or map aliases");
       const srcMap = source.toJSON(null, ctx, Map);
       for (const [key, value2] of srcMap) {
@@ -1727,7 +1728,7 @@ var require_merge = __commonJS({
       return map;
     }
     function resolveAliasValue(ctx, value) {
-      return ctx && identity.isAlias(value) ? value.resolve(ctx.doc, ctx) : value;
+      return ctx && identity2.isAlias(value) ? value.resolve(ctx.doc, ctx) : value;
     }
     exports.addMergeToJSMap = addMergeToJSMap;
     exports.isMergeKey = isMergeKey;
@@ -1741,10 +1742,10 @@ var require_addPairToJSMap = __commonJS({
     var log = require_log();
     var merge = require_merge();
     var stringify = require_stringify();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var toJS = require_toJS();
     function addPairToJSMap(ctx, map, { key, value }) {
-      if (identity.isNode(key) && key.addToJSMap)
+      if (identity2.isNode(key) && key.addToJSMap)
         key.addToJSMap(ctx, map, value);
       else if (merge.isMergeKey(ctx, key))
         merge.addMergeToJSMap(ctx, map, value);
@@ -1775,7 +1776,7 @@ var require_addPairToJSMap = __commonJS({
         return "";
       if (typeof jsKey !== "object")
         return String(jsKey);
-      if (identity.isNode(key) && ctx?.doc) {
+      if (identity2.isNode(key) && ctx?.doc) {
         const strCtx = stringify.createStringifyContext(ctx.doc, {});
         strCtx.anchors = /* @__PURE__ */ new Set();
         for (const node of ctx.anchors.keys())
@@ -1804,7 +1805,7 @@ var require_Pair = __commonJS({
     var createNode = require_createNode();
     var stringifyPair = require_stringifyPair();
     var addPairToJSMap = require_addPairToJSMap();
-    var identity = require_identity();
+    var identity2 = require_identity();
     function createPair(key, value, ctx) {
       const k = createNode.createNode(key, void 0, ctx);
       const v = createNode.createNode(value, void 0, ctx);
@@ -1812,15 +1813,15 @@ var require_Pair = __commonJS({
     }
     var Pair = class _Pair {
       constructor(key, value = null) {
-        Object.defineProperty(this, identity.NODE_TYPE, { value: identity.PAIR });
+        Object.defineProperty(this, identity2.NODE_TYPE, { value: identity2.PAIR });
         this.key = key;
         this.value = value;
       }
       clone(schema) {
         let { key, value } = this;
-        if (identity.isNode(key))
+        if (identity2.isNode(key))
           key = key.clone(schema);
-        if (identity.isNode(value))
+        if (identity2.isNode(value))
           value = value.clone(schema);
         return new _Pair(key, value);
       }
@@ -1840,7 +1841,7 @@ var require_Pair = __commonJS({
 // node_modules/yaml/dist/stringify/stringifyCollection.js
 var require_stringifyCollection = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var stringify = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyCollection(collection, ctx, options) {
@@ -1856,14 +1857,14 @@ var require_stringifyCollection = __commonJS({
       for (let i = 0; i < items.length; ++i) {
         const item = items[i];
         let comment2 = null;
-        if (identity.isNode(item)) {
+        if (identity2.isNode(item)) {
           if (!chompKeep && item.spaceBefore)
             lines.push("");
           addCommentBefore(ctx, lines, item.commentBefore, chompKeep);
           if (item.comment)
             comment2 = item.comment;
-        } else if (identity.isPair(item)) {
-          const ik = identity.isNode(item.key) ? item.key : null;
+        } else if (identity2.isPair(item)) {
+          const ik = identity2.isNode(item.key) ? item.key : null;
           if (ik) {
             if (!chompKeep && ik.spaceBefore)
               lines.push("");
@@ -1911,14 +1912,14 @@ ${indent}${line}` : "\n";
       for (let i = 0; i < items.length; ++i) {
         const item = items[i];
         let comment = null;
-        if (identity.isNode(item)) {
+        if (identity2.isNode(item)) {
           if (item.spaceBefore)
             lines.push("");
           addCommentBefore(ctx, lines, item.commentBefore, false);
           if (item.comment)
             comment = item.comment;
-        } else if (identity.isPair(item)) {
-          const ik = identity.isNode(item.key) ? item.key : null;
+        } else if (identity2.isPair(item)) {
+          const ik = identity2.isNode(item.key) ? item.key : null;
           if (ik) {
             if (ik.spaceBefore)
               lines.push("");
@@ -1926,7 +1927,7 @@ ${indent}${line}` : "\n";
             if (ik.comment)
               reqNewline = true;
           }
-          const iv = identity.isNode(item.value) ? item.value : null;
+          const iv = identity2.isNode(item.value) ? item.value : null;
           if (iv) {
             if (iv.comment)
               comment = iv.comment;
@@ -1993,16 +1994,16 @@ var require_YAMLMap = __commonJS({
     var stringifyCollection = require_stringifyCollection();
     var addPairToJSMap = require_addPairToJSMap();
     var Collection = require_Collection();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
     function findPair(items, key) {
-      const k = identity.isScalar(key) ? key.value : key;
+      const k = identity2.isScalar(key) ? key.value : key;
       for (const it of items) {
-        if (identity.isPair(it)) {
+        if (identity2.isPair(it)) {
           if (it.key === key || it.key === k)
             return it;
-          if (identity.isScalar(it.key) && it.key.value === k)
+          if (identity2.isScalar(it.key) && it.key.value === k)
             return it;
         }
       }
@@ -2013,7 +2014,7 @@ var require_YAMLMap = __commonJS({
         return "tag:yaml.org,2002:map";
       }
       constructor(schema) {
-        super(identity.MAP, schema);
+        super(identity2.MAP, schema);
         this.items = [];
       }
       /**
@@ -2051,7 +2052,7 @@ var require_YAMLMap = __commonJS({
        */
       add(pair, overwrite) {
         let _pair;
-        if (identity.isPair(pair))
+        if (identity2.isPair(pair))
           _pair = pair;
         else if (!pair || typeof pair !== "object" || !("key" in pair)) {
           _pair = new Pair.Pair(pair, pair?.value);
@@ -2062,7 +2063,7 @@ var require_YAMLMap = __commonJS({
         if (prev) {
           if (!overwrite)
             throw new Error(`Key ${_pair.key} already set`);
-          if (identity.isScalar(prev.value) && Scalar.isScalarValue(_pair.value))
+          if (identity2.isScalar(prev.value) && Scalar.isScalarValue(_pair.value))
             prev.value.value = _pair.value;
           else
             prev.value = _pair.value;
@@ -2086,7 +2087,7 @@ var require_YAMLMap = __commonJS({
       get(key, keepScalar) {
         const it = findPair(this.items, key);
         const node = it?.value;
-        return (!keepScalar && identity.isScalar(node) ? node.value : node) ?? void 0;
+        return (!keepScalar && identity2.isScalar(node) ? node.value : node) ?? void 0;
       }
       has(key) {
         return !!findPair(this.items, key);
@@ -2111,7 +2112,7 @@ var require_YAMLMap = __commonJS({
         if (!ctx)
           return JSON.stringify(this);
         for (const item of this.items) {
-          if (!identity.isPair(item))
+          if (!identity2.isPair(item))
             throw new Error(`Map items must all be pairs; found ${JSON.stringify(item)} instead`);
         }
         if (!ctx.allNullValues && this.hasAllNullValues(false))
@@ -2133,7 +2134,7 @@ var require_YAMLMap = __commonJS({
 // node_modules/yaml/dist/schema/common/map.js
 var require_map = __commonJS({
   "node_modules/yaml/dist/schema/common/map.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var YAMLMap = require_YAMLMap();
     var map = {
       collection: "map",
@@ -2141,7 +2142,7 @@ var require_map = __commonJS({
       nodeClass: YAMLMap.YAMLMap,
       tag: "tag:yaml.org,2002:map",
       resolve(map2, onError) {
-        if (!identity.isMap(map2))
+        if (!identity2.isMap(map2))
           onError("Expected a mapping for this tag");
         return map2;
       },
@@ -2157,7 +2158,7 @@ var require_YAMLSeq = __commonJS({
     var createNode = require_createNode();
     var stringifyCollection = require_stringifyCollection();
     var Collection = require_Collection();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var toJS = require_toJS();
     var YAMLSeq = class extends Collection.Collection {
@@ -2165,7 +2166,7 @@ var require_YAMLSeq = __commonJS({
         return "tag:yaml.org,2002:seq";
       }
       constructor(schema) {
-        super(identity.SEQ, schema);
+        super(identity2.SEQ, schema);
         this.items = [];
       }
       add(value) {
@@ -2191,7 +2192,7 @@ var require_YAMLSeq = __commonJS({
         if (typeof idx !== "number")
           return void 0;
         const it = this.items[idx];
-        return !keepScalar && identity.isScalar(it) ? it.value : it;
+        return !keepScalar && identity2.isScalar(it) ? it.value : it;
       }
       /**
        * Checks if the collection includes a value with the key `key`.
@@ -2215,7 +2216,7 @@ var require_YAMLSeq = __commonJS({
         if (typeof idx !== "number")
           throw new Error(`Expected a valid index, not ${key}.`);
         const prev = this.items[idx];
-        if (identity.isScalar(prev) && Scalar.isScalarValue(value))
+        if (identity2.isScalar(prev) && Scalar.isScalarValue(value))
           prev.value = value;
         else
           this.items[idx] = value;
@@ -2257,7 +2258,7 @@ var require_YAMLSeq = __commonJS({
       }
     };
     function asItemIndex(key) {
-      let idx = identity.isScalar(key) ? key.value : key;
+      let idx = identity2.isScalar(key) ? key.value : key;
       if (idx && typeof idx === "string")
         idx = Number(idx);
       return typeof idx === "number" && Number.isInteger(idx) && idx >= 0 ? idx : null;
@@ -2269,7 +2270,7 @@ var require_YAMLSeq = __commonJS({
 // node_modules/yaml/dist/schema/common/seq.js
 var require_seq = __commonJS({
   "node_modules/yaml/dist/schema/common/seq.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var YAMLSeq = require_YAMLSeq();
     var seq = {
       collection: "seq",
@@ -2277,7 +2278,7 @@ var require_seq = __commonJS({
       nodeClass: YAMLSeq.YAMLSeq,
       tag: "tag:yaml.org,2002:seq",
       resolve(seq2, onError) {
-        if (!identity.isSeq(seq2))
+        if (!identity2.isSeq(seq2))
           onError("Expected a sequence for this tag");
         return seq2;
       },
@@ -2621,17 +2622,17 @@ var require_binary = __commonJS({
 // node_modules/yaml/dist/schema/yaml-1.1/pairs.js
 var require_pairs = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/pairs.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
     var YAMLSeq = require_YAMLSeq();
     function resolvePairs(seq, onError) {
-      if (identity.isSeq(seq)) {
+      if (identity2.isSeq(seq)) {
         for (let i = 0; i < seq.items.length; ++i) {
           let item = seq.items[i];
-          if (identity.isPair(item))
+          if (identity2.isPair(item))
             continue;
-          else if (identity.isMap(item)) {
+          else if (identity2.isMap(item)) {
             if (item.items.length > 1)
               onError("Each pair must have its own sequence indicator");
             const pair = item.items[0] || new Pair.Pair(new Scalar.Scalar(null));
@@ -2645,7 +2646,7 @@ ${cn.comment}` : item.comment;
             }
             item = pair;
           }
-          seq.items[i] = identity.isPair(item) ? item : new Pair.Pair(item);
+          seq.items[i] = identity2.isPair(item) ? item : new Pair.Pair(item);
         }
       } else
         onError("Expected a sequence for this tag");
@@ -2698,7 +2699,7 @@ ${cn.comment}` : item.comment;
 // node_modules/yaml/dist/schema/yaml-1.1/omap.js
 var require_omap = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/omap.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var toJS = require_toJS();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
@@ -2725,7 +2726,7 @@ var require_omap = __commonJS({
           ctx.onCreate(map);
         for (const pair of this.items) {
           let key, value;
-          if (identity.isPair(pair)) {
+          if (identity2.isPair(pair)) {
             key = toJS.toJS(pair.key, "", ctx);
             value = toJS.toJS(pair.value, key, ctx);
           } else {
@@ -2755,7 +2756,7 @@ var require_omap = __commonJS({
         const pairs$1 = pairs.resolvePairs(seq, onError);
         const seenKeys = [];
         for (const { key } of pairs$1.items) {
-          if (identity.isScalar(key)) {
+          if (identity2.isScalar(key)) {
             if (seenKeys.includes(key.value)) {
               onError(`Ordered maps must not include duplicate keys: ${key.value}`);
             } else {
@@ -2932,7 +2933,7 @@ var require_int2 = __commonJS({
 // node_modules/yaml/dist/schema/yaml-1.1/set.js
 var require_set = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/set.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
     var YAMLSet = class _YAMLSet extends YAMLMap.YAMLMap {
@@ -2942,7 +2943,7 @@ var require_set = __commonJS({
       }
       add(key) {
         let pair;
-        if (identity.isPair(key))
+        if (identity2.isPair(key))
           pair = key;
         else if (key && typeof key === "object" && "key" in key && "value" in key && key.value === null)
           pair = new Pair.Pair(key.key, null);
@@ -2958,7 +2959,7 @@ var require_set = __commonJS({
        */
       get(key, keepPair) {
         const pair = YAMLMap.findPair(this.items, key);
-        return !keepPair && identity.isPair(pair) ? identity.isScalar(pair.key) ? pair.key.value : pair.key : pair;
+        return !keepPair && identity2.isPair(pair) ? identity2.isScalar(pair.key) ? pair.key.value : pair.key : pair;
       }
       set(key, value) {
         if (typeof value !== "boolean")
@@ -3002,7 +3003,7 @@ var require_set = __commonJS({
       tag: "tag:yaml.org,2002:set",
       createNode: (schema, iterable, ctx) => YAMLSet.from(schema, iterable, ctx),
       resolve(map, onError) {
-        if (identity.isMap(map)) {
+        if (identity2.isMap(map)) {
           if (map.hasAllNullValues(true))
             return Object.assign(new YAMLSet(), map);
           else
@@ -3243,7 +3244,7 @@ var require_tags = __commonJS({
 // node_modules/yaml/dist/schema/Schema.js
 var require_Schema = __commonJS({
   "node_modules/yaml/dist/schema/Schema.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var map = require_map();
     var seq = require_seq();
     var string = require_string();
@@ -3256,9 +3257,9 @@ var require_Schema = __commonJS({
         this.knownTags = resolveKnownTags ? tags.coreKnownTags : {};
         this.tags = tags.getTags(customTags, this.name, merge);
         this.toStringOptions = toStringDefaults ?? null;
-        Object.defineProperty(this, identity.MAP, { value: map.map });
-        Object.defineProperty(this, identity.SCALAR, { value: string.string });
-        Object.defineProperty(this, identity.SEQ, { value: seq.seq });
+        Object.defineProperty(this, identity2.MAP, { value: map.map });
+        Object.defineProperty(this, identity2.SCALAR, { value: string.string });
+        Object.defineProperty(this, identity2.SEQ, { value: seq.seq });
         this.sortMapEntries = typeof sortMapEntries === "function" ? sortMapEntries : sortMapEntries === true ? sortMapEntriesByKey : null;
       }
       clone() {
@@ -3274,7 +3275,7 @@ var require_Schema = __commonJS({
 // node_modules/yaml/dist/stringify/stringifyDocument.js
 var require_stringifyDocument = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var stringify = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyDocument(doc, options) {
@@ -3301,7 +3302,7 @@ var require_stringifyDocument = __commonJS({
       let chompKeep = false;
       let contentComment = null;
       if (doc.contents) {
-        if (identity.isNode(doc.contents)) {
+        if (identity2.isNode(doc.contents)) {
           if (doc.contents.spaceBefore && hasDirectives)
             lines.push("");
           if (doc.contents.commentBefore) {
@@ -3355,7 +3356,7 @@ var require_Document = __commonJS({
   "node_modules/yaml/dist/doc/Document.js"(exports) {
     var Alias = require_Alias();
     var Collection = require_Collection();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var toJS = require_toJS();
     var Schema = require_Schema();
@@ -3370,7 +3371,7 @@ var require_Document = __commonJS({
         this.comment = null;
         this.errors = [];
         this.warnings = [];
-        Object.defineProperty(this, identity.NODE_TYPE, { value: identity.DOC });
+        Object.defineProperty(this, identity2.NODE_TYPE, { value: identity2.DOC });
         let _replacer = null;
         if (typeof replacer === "function" || Array.isArray(replacer)) {
           _replacer = replacer;
@@ -3406,7 +3407,7 @@ var require_Document = __commonJS({
        */
       clone() {
         const copy = Object.create(_Document.prototype, {
-          [identity.NODE_TYPE]: { value: identity.DOC }
+          [identity2.NODE_TYPE]: { value: identity2.DOC }
         });
         copy.commentBefore = this.commentBefore;
         copy.comment = this.comment;
@@ -3416,7 +3417,7 @@ var require_Document = __commonJS({
         if (this.directives)
           copy.directives = this.directives.clone();
         copy.schema = this.schema.clone();
-        copy.contents = identity.isNode(this.contents) ? this.contents.clone(copy.schema) : this.contents;
+        copy.contents = identity2.isNode(this.contents) ? this.contents.clone(copy.schema) : this.contents;
         if (this.range)
           copy.range = this.range.slice();
         return copy;
@@ -3427,9 +3428,9 @@ var require_Document = __commonJS({
           this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path7, value) {
+      addIn(path8, value) {
         if (assertCollection(this.contents))
-          this.contents.addIn(path7, value);
+          this.contents.addIn(path8, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -3479,7 +3480,7 @@ var require_Document = __commonJS({
           sourceObjects
         };
         const node = createNode.createNode(value, tag, ctx);
-        if (flow && identity.isCollection(node))
+        if (flow && identity2.isCollection(node))
           node.flow = true;
         setAnchors();
         return node;
@@ -3504,14 +3505,14 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path7) {
-        if (Collection.isEmptyPath(path7)) {
+      deleteIn(path8) {
+        if (Collection.isEmptyPath(path8)) {
           if (this.contents == null)
             return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path7) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path8) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -3519,31 +3520,31 @@ var require_Document = __commonJS({
        * `true` (collections are always returned intact).
        */
       get(key, keepScalar) {
-        return identity.isCollection(this.contents) ? this.contents.get(key, keepScalar) : void 0;
+        return identity2.isCollection(this.contents) ? this.contents.get(key, keepScalar) : void 0;
       }
       /**
        * Returns item at `path`, or `undefined` if not found. By default unwraps
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path7, keepScalar) {
-        if (Collection.isEmptyPath(path7))
-          return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity.isCollection(this.contents) ? this.contents.getIn(path7, keepScalar) : void 0;
+      getIn(path8, keepScalar) {
+        if (Collection.isEmptyPath(path8))
+          return !keepScalar && identity2.isScalar(this.contents) ? this.contents.value : this.contents;
+        return identity2.isCollection(this.contents) ? this.contents.getIn(path8, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
        */
       has(key) {
-        return identity.isCollection(this.contents) ? this.contents.has(key) : false;
+        return identity2.isCollection(this.contents) ? this.contents.has(key) : false;
       }
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path7) {
-        if (Collection.isEmptyPath(path7))
+      hasIn(path8) {
+        if (Collection.isEmptyPath(path8))
           return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path7) : false;
+        return identity2.isCollection(this.contents) ? this.contents.hasIn(path8) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3560,13 +3561,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path7, value) {
-        if (Collection.isEmptyPath(path7)) {
+      setIn(path8, value) {
+        if (Collection.isEmptyPath(path8)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path7), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path8), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path7, value);
+          this.contents.setIn(path8, value);
         }
       }
       /**
@@ -3650,7 +3651,7 @@ var require_Document = __commonJS({
       }
     };
     function assertCollection(contents) {
-      if (identity.isCollection(contents))
+      if (identity2.isCollection(contents))
         return true;
       throw new Error("Expected a YAML collection as document contents");
     }
@@ -3916,12 +3917,12 @@ var require_util_flow_indent_check = __commonJS({
 // node_modules/yaml/dist/compose/util-map-includes.js
 var require_util_map_includes = __commonJS({
   "node_modules/yaml/dist/compose/util-map-includes.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     function mapIncludes(ctx, items, search) {
       const { uniqueKeys } = ctx.options;
       if (uniqueKeys === false)
         return false;
-      const isEqual = typeof uniqueKeys === "function" ? uniqueKeys : (a, b) => a === b || identity.isScalar(a) && identity.isScalar(b) && a.value === b.value;
+      const isEqual = typeof uniqueKeys === "function" ? uniqueKeys : (a, b) => a === b || identity2.isScalar(a) && identity2.isScalar(b) && a.value === b.value;
       return items.some((pair) => isEqual(pair.key, search));
     }
     exports.mapIncludes = mapIncludes;
@@ -4130,7 +4131,7 @@ var require_resolve_end = __commonJS({
 // node_modules/yaml/dist/compose/resolve-flow-collection.js
 var require_resolve_flow_collection = __commonJS({
   "node_modules/yaml/dist/compose/resolve-flow-collection.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
@@ -4209,7 +4210,7 @@ var require_resolve_flow_collection = __commonJS({
             }
             if (prevItemComment) {
               let prev = coll.items[coll.items.length - 1];
-              if (identity.isPair(prev))
+              if (identity2.isPair(prev))
                 prev = prev.value ?? prev.key;
               if (prev.comment)
                 prev.comment += "\n" + prevItemComment;
@@ -4323,7 +4324,7 @@ var require_resolve_flow_collection = __commonJS({
 // node_modules/yaml/dist/compose/compose-collection.js
 var require_compose_collection = __commonJS({
   "node_modules/yaml/dist/compose/compose-collection.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
@@ -4373,7 +4374,7 @@ var require_compose_collection = __commonJS({
       }
       const coll = resolveCollection(CN, ctx, token, onError, tagName, tag);
       const res = tag.resolve?.(coll, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg), ctx.options) ?? coll;
-      const node = identity.isNode(res) ? res : new Scalar.Scalar(res);
+      const node = identity2.isNode(res) ? res : new Scalar.Scalar(res);
       node.range = coll.range;
       node.tag = tagName;
       if (tag?.format)
@@ -4789,7 +4790,7 @@ var require_resolve_flow_scalar = __commonJS({
 // node_modules/yaml/dist/compose/compose-scalar.js
 var require_compose_scalar = __commonJS({
   "node_modules/yaml/dist/compose/compose-scalar.js"(exports) {
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var resolveBlockScalar = require_resolve_block_scalar();
     var resolveFlowScalar = require_resolve_flow_scalar();
@@ -4798,17 +4799,17 @@ var require_compose_scalar = __commonJS({
       const tagName = tagToken ? ctx.directives.tagName(tagToken.source, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg)) : null;
       let tag;
       if (ctx.options.stringKeys && ctx.atKey) {
-        tag = ctx.schema[identity.SCALAR];
+        tag = ctx.schema[identity2.SCALAR];
       } else if (tagName)
         tag = findScalarTagByName(ctx.schema, value, tagName, tagToken, onError);
       else if (token.type === "scalar")
         tag = findScalarTagByTest(ctx, value, token, onError);
       else
-        tag = ctx.schema[identity.SCALAR];
+        tag = ctx.schema[identity2.SCALAR];
       let scalar;
       try {
         const res = tag.resolve(value, (msg) => onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg), ctx.options);
-        scalar = identity.isScalar(res) ? res : new Scalar.Scalar(res);
+        scalar = identity2.isScalar(res) ? res : new Scalar.Scalar(res);
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
         onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg);
@@ -4828,7 +4829,7 @@ var require_compose_scalar = __commonJS({
     }
     function findScalarTagByName(schema, value, tagName, tagToken, onError) {
       if (tagName === "!")
-        return schema[identity.SCALAR];
+        return schema[identity2.SCALAR];
       const matchWithTest = [];
       for (const tag of schema.tags) {
         if (!tag.collection && tag.tag === tagName) {
@@ -4847,12 +4848,12 @@ var require_compose_scalar = __commonJS({
         return kt;
       }
       onError(tagToken, "TAG_RESOLVE_FAILED", `Unresolved tag: ${tagName}`, tagName !== "tag:yaml.org,2002:str");
-      return schema[identity.SCALAR];
+      return schema[identity2.SCALAR];
     }
     function findScalarTagByTest({ atKey, directives, schema }, value, token, onError) {
-      const tag = schema.tags.find((tag2) => (tag2.default === true || atKey && tag2.default === "key") && tag2.test?.test(value)) || schema[identity.SCALAR];
+      const tag = schema.tags.find((tag2) => (tag2.default === true || atKey && tag2.default === "key") && tag2.test?.test(value)) || schema[identity2.SCALAR];
       if (schema.compat) {
-        const compat = schema.compat.find((tag2) => tag2.default && tag2.test?.test(value)) ?? schema[identity.SCALAR];
+        const compat = schema.compat.find((tag2) => tag2.default && tag2.test?.test(value)) ?? schema[identity2.SCALAR];
         if (tag.tag !== compat.tag) {
           const ts = directives.tagString(tag.tag);
           const cs = directives.tagString(compat.tag);
@@ -4899,7 +4900,7 @@ var require_util_empty_scalar_position = __commonJS({
 var require_compose_node = __commonJS({
   "node_modules/yaml/dist/compose/compose-node.js"(exports) {
     var Alias = require_Alias();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var composeCollection = require_compose_collection();
     var composeScalar = require_compose_scalar();
     var resolveEnd = require_resolve_end();
@@ -4945,7 +4946,7 @@ var require_compose_node = __commonJS({
       node ?? (node = composeEmptyNode(ctx, token.offset, void 0, null, props, onError));
       if (anchor && node.anchor === "")
         onError(anchor, "BAD_ALIAS", "Anchor cannot be an empty string");
-      if (atKey && ctx.options.stringKeys && (!identity.isScalar(node) || typeof node.value !== "string" || node.tag && node.tag !== "tag:yaml.org,2002:str")) {
+      if (atKey && ctx.options.stringKeys && (!identity2.isScalar(node) || typeof node.value !== "string" || node.tag && node.tag !== "tag:yaml.org,2002:str")) {
         const msg = "With stringKeys, all keys must be strings";
         onError(tag ?? token, "NON_STRING_KEY", msg);
       }
@@ -5049,7 +5050,7 @@ var require_composer = __commonJS({
     var directives = require_directives();
     var Document = require_Document();
     var errors = require_errors();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var composeDoc = require_compose_doc();
     var resolveEnd = require_resolve_end();
     function getErrorPos(src) {
@@ -5111,9 +5112,9 @@ var require_composer = __commonJS({
 ${comment}` : comment;
           } else if (afterEmptyLine || doc.directives.docStart || !dc) {
             doc.commentBefore = comment;
-          } else if (identity.isCollection(dc) && !dc.flow && dc.items.length > 0) {
+          } else if (identity2.isCollection(dc) && !dc.flow && dc.items.length > 0) {
             let it = dc.items[0];
-            if (identity.isPair(it))
+            if (identity2.isPair(it))
               it = it.key;
             const cb = it.commentBefore;
             it.commentBefore = cb ? `${comment}
@@ -5507,9 +5508,9 @@ var require_cst_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP;
     visit.REMOVE = REMOVE;
-    visit.itemAtPath = (cst, path7) => {
+    visit.itemAtPath = (cst, path8) => {
       let item = cst;
-      for (const [field, index] of path7) {
+      for (const [field, index] of path8) {
         const tok = item?.[field];
         if (tok && "items" in tok) {
           item = tok.items[index];
@@ -5518,23 +5519,23 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit.parentCollection = (cst, path7) => {
-      const parent = visit.itemAtPath(cst, path7.slice(0, -1));
-      const field = path7[path7.length - 1][0];
+    visit.parentCollection = (cst, path8) => {
+      const parent = visit.itemAtPath(cst, path8.slice(0, -1));
+      const field = path8[path8.length - 1][0];
       const coll = parent?.[field];
       if (coll && "items" in coll)
         return coll;
       throw new Error("Parent collection not found");
     };
-    function _visit(path7, item, visitor) {
-      let ctrl = visitor(item, path7);
+    function _visit(path8, item, visitor) {
+      let ctrl = visitor(item, path8);
       if (typeof ctrl === "symbol")
         return ctrl;
       for (const field of ["key", "value"]) {
         const token = item[field];
         if (token && "items" in token) {
           for (let i = 0; i < token.items.length; ++i) {
-            const ci = _visit(Object.freeze(path7.concat([[field, i]])), token.items[i], visitor);
+            const ci = _visit(Object.freeze(path8.concat([[field, i]])), token.items[i], visitor);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -5545,10 +5546,10 @@ var require_cst_visit = __commonJS({
             }
           }
           if (typeof ctrl === "function" && field === "key")
-            ctrl = ctrl(item, path7);
+            ctrl = ctrl(item, path8);
         }
       }
-      return typeof ctrl === "function" ? ctrl(item, path7) : ctrl;
+      return typeof ctrl === "function" ? ctrl(item, path8) : ctrl;
     }
     exports.visit = visit;
   }
@@ -7153,7 +7154,7 @@ var require_public_api = __commonJS({
     var Document = require_Document();
     var errors = require_errors();
     var log = require_log();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var lineCounter = require_line_counter();
     var parser = require_parser();
     function parseOptions(options) {
@@ -7231,7 +7232,7 @@ var require_public_api = __commonJS({
         if (!keepUndefined)
           return void 0;
       }
-      if (identity.isDocument(value) && !_replacer)
+      if (identity2.isDocument(value) && !_replacer)
         return value.toString(options);
       return new Document.Document(value, _replacer, options).toString(options);
     }
@@ -7250,7 +7251,7 @@ var require_dist = __commonJS({
     var Schema = require_Schema();
     var errors = require_errors();
     var Alias = require_Alias();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
     var YAMLMap = require_YAMLMap();
@@ -7268,14 +7269,14 @@ var require_dist = __commonJS({
     exports.YAMLParseError = errors.YAMLParseError;
     exports.YAMLWarning = errors.YAMLWarning;
     exports.Alias = Alias.Alias;
-    exports.isAlias = identity.isAlias;
-    exports.isCollection = identity.isCollection;
-    exports.isDocument = identity.isDocument;
-    exports.isMap = identity.isMap;
-    exports.isNode = identity.isNode;
-    exports.isPair = identity.isPair;
-    exports.isScalar = identity.isScalar;
-    exports.isSeq = identity.isSeq;
+    exports.isAlias = identity2.isAlias;
+    exports.isCollection = identity2.isCollection;
+    exports.isDocument = identity2.isDocument;
+    exports.isMap = identity2.isMap;
+    exports.isNode = identity2.isNode;
+    exports.isPair = identity2.isPair;
+    exports.isScalar = identity2.isScalar;
+    exports.isSeq = identity2.isSeq;
     exports.Pair = Pair.Pair;
     exports.Scalar = Scalar.Scalar;
     exports.YAMLMap = YAMLMap.YAMLMap;
@@ -7415,7 +7416,7 @@ var parseExerciseManifest = (source) => {
 var readExerciseManifest = async (exerciseDirectory) => {
   try {
     return parseExerciseManifest(
-      await fs3.readFile(path4.join(exerciseDirectory, MANIFEST_FILE), "utf8")
+      await fs4.readFile(path6.join(exerciseDirectory, MANIFEST_FILE), "utf8")
     );
   } catch (error) {
     if (error.code === "ENOENT") return emptyManifest();
@@ -7425,6 +7426,8 @@ var readExerciseManifest = async (exerciseDirectory) => {
 var parseExerciseFence = (source) => {
   try {
     const parsed = asObject(import_yaml.default.parse(source));
+    if (Object.keys(parsed).some((key) => !["exercise", "entrypoint", "word-wrap"].includes(key)) || parsed.entrypoint !== void 0 && typeof parsed.entrypoint !== "string" || parsed["word-wrap"] !== void 0 && typeof parsed["word-wrap"] !== "boolean")
+      return null;
     const exercise = normalizeExerciseName(parsed.exercise);
     if (!exercise) return null;
     const entrypoint = asString(parsed.entrypoint);
@@ -7432,7 +7435,6 @@ var parseExerciseFence = (source) => {
     if (entrypoint && !normalizedEntrypoint) return null;
     return {
       exercise,
-      layout: parsed.layout === "dropdown" ? "dropdown" : "ide",
       entrypoint: normalizedEntrypoint ?? void 0,
       "word-wrap": parsed["word-wrap"] !== false
     };
@@ -7458,31 +7460,92 @@ var parsePreviewLimit = (rootIndexSource, fallback) => {
     return fallback;
   }
 };
-var INVALID_NAME = /[\\/:*?"<>|]/;
-var RESERVED_NAME = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
-function globalSettingsNotePath(value) {
-  if (value === null || value === void 0) return "index.md";
-  if (typeof value !== "object" || Array.isArray(value))
+
+// src/settings-note-convention.ts
+var SETTINGS_NOTE_RECORD = ".obsidian/plugin-settings.json";
+var TOKEN = "{{folder_name}}";
+var RESERVED = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
+function validSettingsNoteName(value, allowToken = false) {
+  if (typeof value !== "string" || !value.endsWith(".md")) return false;
+  const stem = value.slice(0, -3);
+  const literal = allowToken ? stem.replace(TOKEN, "folder") : stem;
+  return Boolean(
+    stem && stem !== "." && stem !== ".." && !/[\\/:*?"<>|{}]/.test(literal) && !/[. ]$/.test(stem) && ![...stem].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127) && !RESERVED.test(literal)
+  );
+}
+function parseSettingsNoteConvention(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
     throw new Error("Invalid settings-note convention");
   const record = value;
-  if (record.contract !== "book-structure/v2")
+  if (record.contract !== "settings-note-convention/v1")
     throw new Error("Unsupported settings-note convention");
-  const name = record.globalNote;
-  if (typeof name !== "string" || !name.endsWith(".md") || name.length <= 3 || INVALID_NAME.test(name) || [...name].some((character) => character.charCodeAt(0) < 32) || RESERVED_NAME.test(name) || /[. ]\.md$/.test(name)) {
-    throw new Error("Invalid global settings-note filename");
-  }
-  return name;
+  if (Object.keys(record).some(
+    (key) => !["contract", "globalNote", "localNotePattern"].includes(key)
+  ) || !validSettingsNoteName(record.globalNote) || !validSettingsNoteName(record.localNotePattern, true))
+    throw new Error("Invalid global or local settings-note filename");
+  return {
+    contract: "settings-note-convention/v1",
+    globalNote: record.globalNote,
+    localNotePattern: record.localNotePattern
+  };
 }
-async function readGlobalSettingsNotePath(contentRoot) {
-  let raw;
+function resolveSettingsNoteConvention(records) {
+  return Object.prototype.hasOwnProperty.call(records, "new") ? { ...parseSettingsNoteConvention(records.new), source: "new" } : {
+    contract: "settings-note-convention/v1",
+    globalNote: "index.md",
+    localNotePattern: "index.md",
+    source: "fallback"
+  };
+}
+
+// src/settings-note.ts
+function inside(root, candidate) {
+  const relative = path6.relative(root, candidate);
+  return relative !== "" && relative !== ".." && !relative.startsWith(`..${path6.sep}`) && !path6.isAbsolute(relative);
+}
+async function readRecord(root, relative) {
+  const candidate = path6.resolve(root, relative);
+  if (!inside(path6.resolve(root), candidate))
+    throw new Error("Record path must stay inside the content root");
+  let real;
   try {
-    raw = await fs3.readFile(path4.join(contentRoot, ".obsidian-to-quartz-workspace.json"), "utf8");
+    real = await fs4.realpath(candidate);
   } catch (error) {
-    if (error.code === "ENOENT") return "index.md";
+    if (error.code === "ENOENT") return void 0;
     throw error;
   }
-  return globalSettingsNotePath(JSON.parse(raw));
+  if (!inside(await fs4.realpath(root), real))
+    throw new Error("Record resolves outside the content root");
+  return JSON.parse(await fs4.readFile(real, "utf8"));
 }
+async function readSettingsNoteConvention(contentRoot, recordPath = SETTINGS_NOTE_RECORD) {
+  if (typeof recordPath !== "string" || !recordPath || /[\\:]/.test(recordPath) || [...recordPath].some(
+    (character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127
+  ) || recordPath.split("/").some((part) => !part || part === "." || part === "..") || path6.posix.basename(recordPath) !== "plugin-settings.json" || !recordPath.includes("/")) {
+    throw new Error(
+      "Settings-note record must be a content-relative configuration-directory path ending in plugin-settings.json"
+    );
+  }
+  try {
+    const value = await readRecord(contentRoot, recordPath);
+    return resolveSettingsNoteConvention(value === void 0 ? {} : { new: value });
+  } catch (error) {
+    throw new Error(
+      `Check ${recordPath}: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+}
+async function readGlobalSettingsNotePath(contentRoot, recordPath = SETTINGS_NOTE_RECORD) {
+  return (await readSettingsNoteConvention(contentRoot, recordPath)).globalNote;
+}
+var DOWNLOAD_ROOT = "exercise-downloads";
+var identity = (value) => createHash("sha256").update(value).digest("hex");
+var exerciseDownloadPath = (exercise, relative) => {
+  let extension = path6.posix.extname(relative).toLowerCase();
+  if (extension === ".md" || extension === ".html") extension = ".txt";
+  if (!/^\.[a-z0-9]{1,12}$/.test(extension)) extension = ".bin";
+  return `${DOWNLOAD_ROOT}/${identity(exercise)}/${identity(relative)}${extension}`;
+};
 
 // node_modules/brace-expansion/node_modules/balanced-match/dist/esm/index.js
 var balanced = (a, b, str) => {
@@ -8604,11 +8667,11 @@ var qmarksTestNoExtDot = ([$0]) => {
   return (f) => f.length === len && f !== "." && f !== "..";
 };
 var defaultPlatform = typeof process === "object" && process ? typeof process.env === "object" && process.env && process.env.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
-var path3 = {
+var path4 = {
   win32: { sep: "\\" },
   posix: { sep: "/" }
 };
-var sep = defaultPlatform === "win32" ? path3.win32.sep : path3.posix.sep;
+var sep = defaultPlatform === "win32" ? path4.win32.sep : path4.posix.sep;
 minimatch.sep = sep;
 var GLOBSTAR = /* @__PURE__ */ Symbol("globstar **");
 minimatch.GLOBSTAR = GLOBSTAR;
@@ -9450,12 +9513,12 @@ var matchesAny = (relativePath, patterns) => patterns.some((pattern) => minimatc
 var listExercisePaths = async (root) => {
   const result = [];
   const walk = async (directory, prefix = "") => {
-    const entries = await fs3.readdir(directory, { withFileTypes: true });
+    const entries = await fs4.readdir(directory, { withFileTypes: true });
     entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       if (entry.isSymbolicLink()) continue;
       const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) await walk(path4.join(directory, entry.name), relative);
+      if (entry.isDirectory()) await walk(path6.join(directory, entry.name), relative);
       else if (entry.isFile() && relative !== MANIFEST_FILE) result.push(relative);
     }
   };
@@ -9474,7 +9537,7 @@ var getBasePath = (ctx) => {
   }
 };
 var classify = (filePath, size, limit, ignored) => {
-  const extension = path4.extname(filePath).toLowerCase();
+  const extension = path6.extname(filePath).toLowerCase();
   if (!ignored && size > limit) return { kind: "oversized", mime: mimeTypes[extension] };
   if (images.has(extension)) return { kind: "image", mime: mimeTypes[extension] };
   if (audio.has(extension)) return { kind: "audio", mime: mimeTypes[extension] };
@@ -9489,34 +9552,89 @@ var classify = (filePath, size, limit, ignored) => {
   }
   return { kind: "binary", mime: mimeTypes[extension] ?? "application/octet-stream" };
 };
-var resolveOutputs = async (exerciseDirectory, exerciseName, basePath, manifest, localizedHeading) => {
+var resolveOutputs = async (exerciseDirectory, exerciseName, basePath, manifest, localizedHeading, allPaths, visiblePaths, previewLimit) => {
   const associations = [];
   for (const association of manifest.outputs) {
+    if (!visiblePaths.has(association.source)) continue;
     const examples = [];
     for (let index = 0; index < association.examples.length; index += 1) {
       const example = association.examples[index];
-      let resolvedContent = example.content;
-      if (example["content-file"]) {
-        try {
-          resolvedContent = await fs3.readFile(
-            path4.join(exerciseDirectory, example["content-file"]),
-            "utf8"
-          );
-        } catch {
-          resolvedContent = example.fallback;
+      const reference = example.type === "file" ? example.file : example["content-file"];
+      let source = `${EXERCISE_ROOT}/${exerciseName}/${reference ?? MANIFEST_FILE + " \xB7 pasted expected output"}`;
+      const info = { label: example.label ?? `Example ${index + 1}`, type: example.type, source };
+      const unavailable = (issue, allowFallback = true) => allowFallback && typeof example.fallback === "string" ? {
+        ...info,
+        source: source + " \xB7 authored fallback",
+        state: "text",
+        resolvedContent: example.fallback,
+        fallbackUsed: true
+      } : { ...info, state: "unavailable", issue };
+      if (!reference) {
+        examples.push(
+          typeof example.content === "string" ? { ...info, state: "text", resolvedContent: example.content, fallbackUsed: false } : unavailable("No expected text or reference is configured for this example.")
+        );
+        continue;
+      }
+      const relative = normalizeRelativePath(reference);
+      if (!relative || relative.split("/").some(
+        (part) => part === "." || /[<>:"|?*]/.test(part) || [...part].some((character) => character.charCodeAt(0) < 32)
+      ) || relative.split("/")[0].toLowerCase() === MANIFEST_FILE) {
+        examples.push(unavailable("The expected file path is invalid or reserved.", false));
+        continue;
+      }
+      if (matchesAny(relative, manifest.files["exclude-from-quartz"])) {
+        examples.push(
+          unavailable(
+            "This expected file is excluded from publishing and downloads. It is not read.",
+            false
+          )
+        );
+        continue;
+      }
+      source = `${EXERCISE_ROOT}/${exerciseName}/${relative}`;
+      info.source = source;
+      if (!allPaths.has(relative)) {
+        examples.push(unavailable("The expected file is missing or unavailable."));
+        continue;
+      }
+      const absolute = safeManifestPath(exerciseDirectory, relative);
+      try {
+        if (!absolute || !(await fs4.realpath(absolute)).startsWith(
+          await fs4.realpath(exerciseDirectory) + path6.sep
+        )) {
+          examples.push(unavailable("The expected file is outside the exercise.", false));
+          continue;
         }
-      }
-      let publicUrl;
-      if (example.file) {
-        publicUrl = `${basePath}/${EXERCISE_ROOT}/${encodeURIComponent(exerciseName)}/${example.file.split("/").map(encodeURIComponent).join("/")}`;
-      }
-      if (example.type !== "file" || publicUrl || resolvedContent) {
-        examples.push({
-          ...example,
-          label: example.label ?? `Example ${index + 1}`,
-          resolvedContent,
-          publicUrl
-        });
+        const stat = await fs4.stat(absolute);
+        const details = classify(
+          relative,
+          stat.size,
+          previewLimit,
+          manifest.preview["ignore-size-limit"]
+        );
+        if (details.kind === "oversized") {
+          examples.push(
+            unavailable(
+              "The expected file exceeds the effective preview limit. Review project settings to allow a bypass."
+            )
+          );
+        } else if (details.kind === "text") {
+          const bytes = await fs4.readFile(absolute);
+          if (!manifest.preview["ignore-size-limit"] && bytes.length > previewLimit) {
+            examples.push(unavailable("The expected file exceeds the effective preview limit."));
+          } else
+            examples.push({
+              ...info,
+              state: "text",
+              resolvedContent: bytes.toString("utf8"),
+              fallbackUsed: false
+            });
+        } else if (example.type === "file") {
+          const publicUrl = `${basePath}/${exerciseDownloadPath(exerciseName, relative)}`;
+          examples.push({ ...info, state: "media", file: relative, kind: details.kind, publicUrl });
+        } else examples.push(unavailable("The expected reference is not a supported text file."));
+      } catch {
+        examples.push(unavailable("Could not read the expected file."));
       }
     }
     if (examples.length > 0) {
@@ -9531,25 +9649,31 @@ var resolveOutputs = async (exerciseDirectory, exerciseName, basePath, manifest,
 };
 var loadViewerPayload = async (ctx, fence, options) => {
   if (options.exerciseRoot !== EXERCISE_ROOT) return { error: "invalid" };
-  const contentRoot = path4.resolve(ctx.argv.directory);
-  const exerciseDirectory = path4.resolve(contentRoot, EXERCISE_ROOT, fence.exercise);
-  const expectedPrefix = `${path4.resolve(contentRoot, EXERCISE_ROOT)}${path4.sep}`;
+  const contentRoot = path6.resolve(ctx.argv.directory);
+  const exerciseDirectory = path6.resolve(contentRoot, EXERCISE_ROOT, fence.exercise);
+  const expectedPrefix = `${path6.resolve(contentRoot, EXERCISE_ROOT)}${path6.sep}`;
   if (!exerciseDirectory.startsWith(expectedPrefix)) return { error: "invalid" };
   try {
-    if (!(await fs3.stat(exerciseDirectory)).isDirectory()) return { error: "missing" };
+    if (!(await fs4.stat(exerciseDirectory)).isDirectory()) return { error: "missing" };
+    if (await fs4.realpath(exerciseDirectory) !== path6.join(await fs4.realpath(contentRoot), EXERCISE_ROOT, fence.exercise))
+      return { error: "invalid" };
   } catch {
     return { error: "missing" };
   }
   const manifest = await readExerciseManifest(exerciseDirectory);
-  const paths = (await listExercisePaths(exerciseDirectory)).filter(
+  const allPaths = await listExercisePaths(exerciseDirectory);
+  const paths = allPaths.filter(
     (relative) => !matchesAny(relative, manifest.files["exclude-from-quartz"]) && !matchesAny(relative, manifest.files["hide-from-preview"])
   );
   if (paths.length === 0) return { error: "empty" };
   let previewLimit = options.defaultPreviewLimitBytes || DEFAULT_PREVIEW_LIMIT_BYTES;
-  const globalNote = await readGlobalSettingsNotePath(contentRoot);
+  const globalNote = await readGlobalSettingsNotePath(
+    contentRoot,
+    options.settingsNoteConventionPath
+  );
   try {
     previewLimit = parsePreviewLimit(
-      await fs3.readFile(path4.join(contentRoot, globalNote), "utf8"),
+      await fs4.readFile(path6.join(contentRoot, globalNote), "utf8"),
       previewLimit
     );
   } catch {
@@ -9557,26 +9681,26 @@ var loadViewerPayload = async (ctx, fence, options) => {
   const basePath = getBasePath(ctx);
   const files = [];
   for (const relative of paths) {
-    const absolute = path4.join(exerciseDirectory, relative);
-    const stat = await fs3.stat(absolute);
+    const absolute = path6.join(exerciseDirectory, relative);
+    const stat = await fs4.stat(absolute);
     const details = classify(
       relative,
       stat.size,
       previewLimit,
       manifest.preview["ignore-size-limit"]
     );
-    const publicUrl = `${basePath}/${EXERCISE_ROOT}/${encodeURIComponent(fence.exercise)}/${relative.split("/").map(encodeURIComponent).join("/")}`;
+    const publicUrl = `${basePath}/${exerciseDownloadPath(fence.exercise, relative)}`;
     let content;
     if (details.kind === "text") {
       try {
-        content = await fs3.readFile(absolute, "utf8");
+        content = await fs4.readFile(absolute, "utf8");
       } catch {
         content = void 0;
       }
     }
     files.push({
       path: relative,
-      basename: path4.posix.basename(posix(relative)),
+      basename: path6.posix.basename(posix(relative)),
       size: stat.size,
       ...details,
       content,
@@ -9590,11 +9714,13 @@ var loadViewerPayload = async (ctx, fence, options) => {
     fence.exercise,
     basePath,
     manifest,
-    locale === "fi" ? "Odotettu tuloste" : "Expected output"
+    locale === "fi" ? "Odotettu tuloste" : "Expected output",
+    new Set(allPaths),
+    new Set(paths),
+    previewLimit
   );
   return {
     exercise: fence.exercise,
-    layout: fence.layout,
     entrypoint: selected,
     wordWrap: fence["word-wrap"],
     zipUrl: `${basePath}/exercises/${encodeURIComponent(fence.exercise)}.zip`,
@@ -9608,7 +9734,7 @@ var loadViewerPayload = async (ctx, fence, options) => {
 var injectAnnotations = (source, relativePath, annotations) => {
   const relevant = annotations.filter((annotation) => annotation.source === relativePath && annotation["inject-into-export"]).sort((a, b) => b.line - a.line);
   if (relevant.length === 0) return source;
-  const extension = path4.extname(relativePath).toLowerCase();
+  const extension = path6.extname(relativePath).toLowerCase();
   const marker = [".py", ".rb", ".sh", ".yaml", ".yml"].includes(extension) ? "#" : "//";
   const text2 = new TextDecoder().decode(source);
   const lines = text2.split(/\r?\n/);
@@ -9618,12 +9744,18 @@ var injectAnnotations = (source, relativePath, annotations) => {
   }
   return new TextEncoder().encode(lines.join("\n"));
 };
+var safeManifestPath = (root, relative) => {
+  const normalized = normalizeRelativePath(relative);
+  if (!normalized) return null;
+  const resolved = path6.resolve(root, ...normalized.split("/"));
+  return resolved.startsWith(`${path6.resolve(root)}${path6.sep}`) ? resolved : null;
+};
 
 // src/components/scripts/viewer.inline.ts
-var viewer_inline_default = 'var k=t=>t.replace(/ /g,"\\xB7").replace(/\\t/g,"\\u21E5").replace(/\\r/g,"\\u240D").replace(/\\n/g,`\\u21B5\n`),w=t=>{let n=[];for(let i of t){let s=n.at(-1);s?.kind===i.kind?s.value+=i.value:n.push({...i})}return n},L=(t,n)=>{if(t===n)return[{kind:"same",value:t}];if(t.length*n.length>4e6)return[{kind:"expected",value:t},{kind:"actual",value:n}];let i=t.length+1,s=n.length+1,r=Array.from({length:i},()=>new Uint32Array(s));for(let o=t.length-1;o>=0;o-=1)for(let u=n.length-1;u>=0;u-=1)r[o][u]=t[o]===n[u]?r[o+1][u+1]+1:Math.max(r[o+1][u],r[o][u+1]);let l=[],e=0,c=0;for(;e<t.length&&c<n.length;)t[e]===n[c]?(l.push({kind:"same",value:t[e]}),e+=1,c+=1):r[e+1][c]>=r[e][c+1]?l.push({kind:"expected",value:t[e++]}):l.push({kind:"actual",value:n[c++]});for(;e<t.length;)l.push({kind:"expected",value:t[e++]});for(;c<n.length;)l.push({kind:"actual",value:n[c++]});return w(l)},b=(t,n,i)=>{t.replaceChildren();for(let s of L(n,i)){let r=document.createElement("span");r.className=`exercise-diff-${s.kind}`,r.textContent=k(s.value),t.append(r)}if(!n.endsWith(`\n`)||!i.endsWith(`\n`)){let s=document.createElement("span");s.className="exercise-diff-note",s.textContent=" \\u2205 missing final newline",t.append(s)}};var p=(t,n,i)=>{let s=document.createElement(t);return n&&(s.className=n),i!==void 0&&(s.textContent=i),s},v={en:{compare:"Compare output",close:"Close",expected:"Expected",yours:"Your output",compareAction:"Compare",ready:"Paste output above, then choose Compare.",placeholder:"Paste your program output here\\u2026",help:`\\u25CB stdout \\u2014 Ordinary output\n\\u203A stdin \\u2014 User input\n! stderr \\u2014 Error output`,annotation:"Start here."},fi:{compare:"Vertaa tulostetta",close:"Sulje",expected:"Odotettu",yours:"Oma tulosteesi",compareAction:"Vertaa",ready:"Liit\\xE4 tuloste yll\\xE4 olevaan kentt\\xE4\\xE4n ja valitse Vertaa.",placeholder:"Liit\\xE4 ohjelman tuloste t\\xE4h\\xE4n\\u2026",help:`\\u25CB stdout \\u2014 Normaali tuloste\n\\u203A stdin \\u2014 K\\xE4ytt\\xE4j\\xE4n sy\\xF6te\n! stderr \\u2014 Virhetuloste`,annotation:"Aloita t\\xE4st\\xE4."}},S=t=>{let n=t.split(".").pop()?.toLowerCase();return["png","jpg","jpeg","gif","webp","svg","avif"].includes(n)?"image":["mp3","wav","ogg","m4a","flac","aac"].includes(n)?"audio":["mp4","webm","mov","m4v","ogv"].includes(n)?"video":n==="pdf"?"pdf":"other"},E=(t,n,i)=>{let s=p("pre",`exercise-terminal exercise-terminal-${i}`),r=(n||"").split(`\n`);for(let l of r){let e=/^\\[(stdout|stdin|stderr)\\]\\s?/.exec(l),c=p("span",`exercise-stream exercise-stream-${e?.[1]||(i==="stderr"?"stderr":"stdout")}`),o=e?.[1]==="stdin"?"\\u203A stdin  ":e?.[1]==="stderr"||i==="stderr"?"! stderr ":"\\u25CB stdout ";c.textContent=`${o}${l.replace(/^\\[(stdout|stdin|stderr)\\]\\s?/,"")}`,s.append(c,document.createTextNode(`\n`))}t.append(s)},C=(t,n)=>{let i=v[t.locale],s=p("dialog","exercise-comparison"),r=p("header","exercise-comparison-heading");r.append(p("h3","",i.compare));let l=p("button","exercise-action",i.close);l.type="button",l.addEventListener("click",()=>s.close()),r.append(l);let e=p("div","exercise-comparison-inputs"),c=p("label","exercise-comparison-field");c.append(p("strong","",i.expected));let o=p("textarea");o.readOnly=!0,o.value=n.resolvedContent||n.fallback||"",c.append(o);let u=p("label","exercise-comparison-field");u.append(p("strong","",i.yours));let d=p("textarea");d.placeholder=i.placeholder,u.append(d),e.append(c,u);let a=p("div","exercise-comparison-actions"),f=p("p","exercise-muted",i.ready),h=p("button","exercise-action",i.compareAction);h.type="button";let m=p("pre","exercise-diff");h.addEventListener("click",()=>{b(m,o.value,d.value),f.textContent=o.value===d.value?"No differences found":"Differences found"}),a.append(f,h),s.append(r,e,a,m),s.addEventListener("click",x=>{x.target===s&&s.close()}),document.body.append(s),s.showModal()},q=(t,n,i)=>{let s=t.querySelector(".exercise-source-notes");s.replaceChildren();let r=n.annotations.find(e=>e.source===i);if(r){let e=p("p","exercise-annotation",`\\u24D8 L${r.line} \\xB7 ${r.text}`);s.append(e)}n.highlights.find(e=>e.source===i)?.ranges.forEach((e,c)=>{if(!e.note)return;let o=p("p","exercise-highlight-note",`${String.fromCodePoint(9312+c)} Lines ${e.lines} \\xB7 ${e.note}`);e.accent&&o.style.setProperty("--exercise-accent",e.accent),s.append(o)}),s.hidden=s.childElementCount===0},A=(t,n,i)=>{let s=[...t.querySelectorAll(".exercise-file-panel")].find(e=>e.dataset.exerciseFile===i);if(!s)return;let r=s.querySelectorAll(".exercise-source .line");r.forEach((e,c)=>{e.dataset.line=String(c+1),e.classList.remove("exercise-line-dim","exercise-line-highlight","exercise-line-annotated")});let l=n.highlights.find(e=>e.source===i);l&&r.length&&(r.forEach(e=>e.classList.add("exercise-line-dim")),l.ranges.forEach(e=>{let[c,o=c]=e.lines.split("-").map(Number);for(let u=c;u<=o;u+=1){let d=r[u-1];d?.classList.remove("exercise-line-dim"),d?.classList.add("exercise-line-highlight"),e.accent&&d?.style.setProperty("--exercise-accent",e.accent)}})),n.annotations.filter(e=>e.source===i).forEach(e=>r[e.line-1]?.classList.add("exercise-line-annotated"))},D=(t,n,i)=>{let s=t.querySelector(".exercise-output");s.replaceChildren();let r=n.outputs.find(c=>c.source===i);if(!r){s.hidden=!0;return}s.hidden=!1;let l=0,e=()=>{s.replaceChildren();let c=p("header","exercise-output-heading");c.append(p("strong","",r.heading));let o=p("button","exercise-help","?");o.type="button",o.title=v[n.locale].help;let u=p("button","exercise-action",v[n.locale].compare);if(u.type="button",u.addEventListener("click",()=>C(n,r.examples[l])),c.append(o,u),s.append(c),r.examples.length>1){let a=p("div","exercise-output-tabs");r.examples.forEach((f,h)=>{let m=p("button",h===l?"is-active":"",f.label);m.type="button",m.addEventListener("click",()=>{l=h,e()}),a.append(m)}),s.append(a)}s.append(p("code","exercise-output-path",r.source));let d=r.examples[l];if(d.type==="file"&&d.publicUrl){let a=S(d.file||""),f=p("div","exercise-media"),h;a==="image"?(h=document.createElement("img"),h.alt=d.file||""):a==="audio"||a==="video"?(h=document.createElement(a),h.controls=!0):a==="pdf"&&(h=document.createElement("iframe"),h.title=d.file||"PDF"),h?(h.src=d.publicUrl,f.append(h),s.append(f)):d.fallback&&E(s,d.fallback,"raw")}else E(s,d.resolvedContent||d.fallback||"",d.type)};e()},_=(t,n,i)=>{let s={};n.files.forEach(l=>{let e=s,c=l.path.split("/");c.forEach((o,u)=>{e[o]||(e[o]=u===c.length-1?{__file:l}:{}),e=e[o]})});let r=l=>{let e=p("ul","exercise-tree-list");return Object.keys(l).sort().forEach(c=>{let o=l[c],u=p("li");if(o.__file){let d=p("button","exercise-tree-file",c);d.type="button",d.dataset.exercisePath=o.__file.path,d.addEventListener("click",()=>i(o.__file.path)),u.append(d)}else{let d=document.createElement("details");d.open=!0,d.append(p("summary","",c),r(o)),u.append(d)}e.append(u)}),e};t.querySelector(".exercise-tree-body").replaceChildren(r(s))},$=t=>{if(t.dataset.exerciseReady==="true")return;t.dataset.exerciseReady="true";let n;try{n=JSON.parse(decodeURIComponent(t.dataset.exercisePayload))}catch{return}let i=n.entrypoint,s=!1,r=n.wordWrap,l=[i],e=t.querySelector("[data-exercise-selector]");n.files.forEach(a=>e.append(new Option(a.path,a.path)));let c=()=>{let a=t.querySelector(".exercise-source-tabs");a.replaceChildren(),l.forEach(f=>{let h=n.files.find(g=>g.path===f),m=p("button",f===i?"is-active":"",h?.basename||f);m.type="button",m.addEventListener("click",()=>u(f));let x=p("span","exercise-tab-close","\\xD7");x.setAttribute("aria-hidden","true"),m.append(x),m.addEventListener("auxclick",()=>o(f)),x.addEventListener("click",g=>{g.stopPropagation(),o(f)}),a.append(m)})},o=a=>{if(l.length===1)return;let f=l.indexOf(a);f>=0&&l.splice(f,1),i===a&&(i=l[Math.max(0,f-1)]),d()},u=a=>{i=a,l.includes(a)||l.push(a),d()},d=()=>{t.dataset.exerciseWrap=String(r),t.dataset.exerciseRaw=String(s),t.querySelector(".exercise-current-path").textContent=i,e.value=i,t.querySelectorAll(".exercise-file-panel").forEach(a=>{let f=a.dataset.exerciseFile===i;a.hidden=!f,a.querySelector(".exercise-source")?.toggleAttribute("hidden",s),a.querySelector(".exercise-raw")?.toggleAttribute("hidden",!s)}),t.querySelectorAll(".exercise-tree-file").forEach(a=>a.classList.toggle("is-active",a.dataset.exercisePath===i)),c(),q(t,n,i),A(t,n,i),D(t,n,i)};e.addEventListener("change",()=>u(e.value)),t.querySelector(\'[data-exercise-action="copy"]\').addEventListener("click",async()=>{let a=n.files.find(f=>f.path===i);a?.content!==void 0&&await navigator.clipboard.writeText(a.content)}),t.querySelector(\'[data-exercise-action="download"]\').addEventListener("click",()=>{let a=n.files.find(h=>h.path===i);if(!a?.publicUrl)return;let f=document.createElement("a");f.href=a.publicUrl,f.download=a.basename,f.click()}),t.querySelector(\'[data-exercise-action="wrap"]\').addEventListener("click",()=>{r=!r,d()}),t.querySelector(\'[data-exercise-action="raw"]\').addEventListener("click",()=>{s=!s,d()}),_(t,n,u),d()},y=()=>document.querySelectorAll(".exercise-viewer").forEach($);document.addEventListener("nav",y);window.addCleanup(()=>document.removeEventListener("nav",y));y();\n';
+var viewer_inline_default = 'var k=i=>i.replace(/ /g,"\\xB7").replace(/\\t/g,"\\u21E5").replace(/\\r/g,"\\u240D").replace(/\\n/g,`\\u21B5\n`),w=i=>{let t=[];for(let r of i){let e=t.at(-1);e?.kind===r.kind?e.value+=r.value:t.push({...r})}return t},E=(i,t)=>{if(i===t)return[{kind:"same",value:i}];if(i.length*t.length>4e6)return[{kind:"expected",value:i},{kind:"actual",value:t}];let r=i.length+1,e=t.length+1,s=Array.from({length:r},()=>new Uint32Array(e));for(let a=i.length-1;a>=0;a-=1)for(let d=t.length-1;d>=0;d-=1)s[a][d]=i[a]===t[d]?s[a+1][d+1]+1:Math.max(s[a+1][d],s[a][d+1]);let p=[],n=0,c=0;for(;n<i.length&&c<t.length;)i[n]===t[c]?(p.push({kind:"same",value:i[n]}),n+=1,c+=1):s[n+1][c]>=s[n][c+1]?p.push({kind:"expected",value:i[n++]}):p.push({kind:"actual",value:t[c++]});for(;n<i.length;)p.push({kind:"expected",value:i[n++]});for(;c<t.length;)p.push({kind:"actual",value:t[c++]});return w(p)},b=(i,t,r)=>{i.replaceChildren();for(let e of E(t,r)){let s=document.createElement("span");s.className=`exercise-diff-${e.kind}`,s.textContent=k(e.value),i.append(s)}if(!t.endsWith(`\n`)||!r.endsWith(`\n`)){let e=document.createElement("span");e.className="exercise-diff-note",e.textContent=" \\u2205 missing final newline",i.append(e)}};var o=(i,t,r)=>{let e=document.createElement(i);return t&&(e.className=t),r!==void 0&&(e.textContent=r),e},g={en:{compare:"Compare output",close:"Close",expected:"Expected",yours:"Your output",compareAction:"Compare",ready:"Paste output above, then choose Compare.",placeholder:"Paste your program output here\\u2026",help:`\\u25CB stdout \\u2014 Ordinary output\n\\u203A stdin \\u2014 User input\n! stderr \\u2014 Error output`,annotation:"Start here.",empty:"This example expects empty output.",fallback:"Authored fallback text.",mediaNoText:"This expected file has no text to compare.",download:"Download expected file"},fi:{compare:"Vertaa tulostetta",close:"Sulje",expected:"Odotettu",yours:"Oma tulosteesi",compareAction:"Vertaa",ready:"Liit\\xE4 tuloste yll\\xE4 olevaan kentt\\xE4\\xE4n ja valitse Vertaa.",placeholder:"Liit\\xE4 ohjelman tuloste t\\xE4h\\xE4n\\u2026",help:`\\u25CB stdout \\u2014 Normaali tuloste\n\\u203A stdin \\u2014 K\\xE4ytt\\xE4j\\xE4n sy\\xF6te\n! stderr \\u2014 Virhetuloste`,annotation:"Aloita t\\xE4st\\xE4.",empty:"T\\xE4ss\\xE4 esimerkiss\\xE4 odotetaan tyhj\\xE4\\xE4 tulostetta.",fallback:"Tekij\\xE4n m\\xE4\\xE4ritt\\xE4m\\xE4 varateksti.",mediaNoText:"Tiedostossa ei ole vertailtavaa teksti\\xE4.",download:"Lataa odotettu tiedosto"}},S=(i,t,r)=>{let e=o("pre",`exercise-terminal exercise-terminal-${r}`),s=t.split(`\n`);for(let p of s){let n=/^\\[(stdout|stdin|stderr)\\]\\s?/.exec(p),c=o("span",`exercise-stream exercise-stream-${n?.[1]||(r==="stderr"?"stderr":"stdout")}`),a=n?.[1]==="stdin"?"\\u203A stdin  ":n?.[1]==="stderr"||r==="stderr"?"! stderr ":"\\u25CB stdout ";c.textContent=`${a}${p.replace(/^\\[(stdout|stdin|stderr)\\]\\s?/,"")}`,e.append(c,document.createTextNode(`\n`))}i.append(e)},L=(i,t,r)=>{if(t.state!=="text")return;let e=g[i.locale],s=o("dialog","exercise-comparison"),p=o("header","exercise-comparison-heading");p.append(o("h3","",e.compare));let n=o("button","exercise-action",e.close);n.type="button",n.addEventListener("click",()=>s.close()),p.append(n);let c=o("div","exercise-comparison-inputs"),a=o("label","exercise-comparison-field");a.append(o("strong","",e.expected));let d=o("textarea");d.readOnly=!0,d.value=t.resolvedContent,a.append(d);let l=o("label","exercise-comparison-field");l.append(o("strong","",e.yours));let x=o("textarea");x.placeholder=e.placeholder,l.append(x),c.append(a,l);let m=o("div","exercise-comparison-actions"),f=o("p","exercise-muted",e.ready);f.setAttribute("role","status"),f.setAttribute("aria-live","polite");let v=o("button","exercise-action",e.compareAction);v.type="button";let u=o("pre","exercise-diff");v.addEventListener("click",()=>{b(u,d.value,x.value),f.textContent=d.value===x.value?"No differences found":"Differences found"}),m.append(f,v),s.append(p,c,m,u),s.addEventListener("click",h=>{h.target===s&&s.close()}),document.body.append(s),s.addEventListener("close",()=>{s.remove(),r.isConnected&&r.focus()},{once:!0}),window.addCleanup(()=>{s.close(),s.remove()}),s.showModal()},C=(i,t,r)=>{let e=i.querySelector(".exercise-source-notes");e.replaceChildren();let s=t.annotations.find(n=>n.source===r);if(s){let n=o("p","exercise-annotation",`\\u24D8 L${s.line} \\xB7 ${s.text}`);e.append(n)}t.highlights.find(n=>n.source===r)?.ranges.forEach((n,c)=>{if(!n.note)return;let a=o("p","exercise-highlight-note",`${String.fromCodePoint(9312+c)} Lines ${n.lines} \\xB7 ${n.note}`);n.accent&&a.style.setProperty("--exercise-accent",n.accent),e.append(a)}),e.hidden=e.childElementCount===0},A=(i,t,r)=>{let e=[...i.querySelectorAll(".exercise-file-panel")].find(n=>n.dataset.exerciseFile===r);if(!e)return;let s=e.querySelectorAll(".exercise-source .line");s.forEach((n,c)=>{n.dataset.line=String(c+1),n.classList.remove("exercise-line-dim","exercise-line-highlight","exercise-line-annotated")});let p=t.highlights.find(n=>n.source===r);p&&s.length&&(s.forEach(n=>n.classList.add("exercise-line-dim")),p.ranges.forEach(n=>{let[c,a=c]=n.lines.split("-").map(Number);for(let d=c;d<=a;d+=1){let l=s[d-1];l?.classList.remove("exercise-line-dim"),l?.classList.add("exercise-line-highlight"),n.accent&&l?.style.setProperty("--exercise-accent",n.accent)}})),t.annotations.filter(n=>n.source===r).forEach(n=>s[n.line-1]?.classList.add("exercise-line-annotated"))},q=(i,t,r)=>{let e=i.querySelector(".exercise-output");e.replaceChildren();let s=t.outputs.find(c=>c.source===r);if(!s){e.hidden=!0;return}e.hidden=!1;let p=0,n=()=>{let c=e.contains(document.activeElement),a;e.replaceChildren();let d=o("header","exercise-output-heading"),l=s.examples[p];d.append(o("strong","",s.heading));let x=o("button","exercise-help","?");x.type="button",x.title=g[t.locale].help;let m=o("button","exercise-action",g[t.locale].compare);if(m.type="button",m.disabled=l.state!=="text",m.disabled&&(m.title=l.state==="unavailable"?l.issue:g[t.locale].mediaNoText),m.addEventListener("click",()=>L(t,l,m)),d.append(x,m),e.append(d),s.examples.length>1){let f=o("div","exercise-output-tabs");s.examples.forEach((v,u)=>{let h=o("button",u===p?"is-active":"",v.label);h.type="button",h.setAttribute("aria-pressed",String(u===p)),u===p&&(a=h),h.addEventListener("click",()=>{p=u,n()}),f.append(h)}),e.append(f)}if(e.append(o("code","exercise-output-path",l.source)),l.state==="media"){let f=l.kind,v=o("div","exercise-media"),u;f==="image"?(u=document.createElement("img"),u.alt=l.file):f==="audio"||f==="video"?(u=document.createElement(f),u.controls=!0):f==="pdf"&&(u=document.createElement("iframe"),u.title=l.file),u&&(u.src=l.publicUrl,v.append(u),e.append(v));let h=o("a","exercise-action",g[t.locale].download);h.href=l.publicUrl,h.download=l.file.split("/").pop(),h.dataset.routerIgnore="",e.append(h,o("p","exercise-muted",g[t.locale].mediaNoText))}else l.state==="unavailable"?e.append(o("p","exercise-muted",l.issue)):(l.fallbackUsed&&e.append(o("p","exercise-muted",g[t.locale].fallback)),l.resolvedContent===""?e.append(o("p","exercise-muted",g[t.locale].empty)):S(e,l.resolvedContent,l.type==="file"||l.fallbackUsed?"raw":l.type));c&&a?.focus({preventScroll:!0})};n()},T=i=>{if(i.dataset.exerciseReady==="true")return;i.dataset.exerciseReady="true";let t;try{t=JSON.parse(decodeURIComponent(i.dataset.exercisePayload))}catch{return}i.querySelector("[data-exercise-archive]").href=t.zipUrl;let r=t.entrypoint,e=!1,s=t.wordWrap,p=i.querySelector("[data-exercise-selector]");t.files.forEach(a=>p.append(new Option(a.path,a.path)));let n=a=>{r=a,c()},c=()=>{i.dataset.exerciseWrap=String(s),i.dataset.exerciseRaw=String(e),i.querySelector(".exercise-current-path").textContent=r,p.value=r,i.querySelectorAll(".exercise-file-panel").forEach(a=>{let d=a.dataset.exerciseFile===r;a.hidden=!d,a.querySelector(".exercise-source")?.toggleAttribute("hidden",e),a.querySelector(".exercise-raw")?.toggleAttribute("hidden",!e)}),C(i,t,r),A(i,t,r),q(i,t,r)};p.addEventListener("change",()=>n(p.value)),i.querySelector(\'[data-exercise-action="copy"]\').addEventListener("click",async()=>{let a=t.files.find(d=>d.path===r);a?.content!==void 0&&await navigator.clipboard.writeText(a.content)}),i.querySelector(\'[data-exercise-action="download"]\').addEventListener("click",()=>{let a=t.files.find(l=>l.path===r);if(!a?.publicUrl)return;let d=document.createElement("a");d.href=a.publicUrl,d.download=a.basename,d.click()}),i.querySelector(\'[data-exercise-action="wrap"]\').addEventListener("click",()=>{s=!s,c()}),i.querySelector(\'[data-exercise-action="raw"]\').addEventListener("click",()=>{e=!e,c()}),c()},y=()=>document.querySelectorAll(".exercise-viewer").forEach(T);document.addEventListener("nav",y);y();\n';
 
 // src/components/styles/viewer.scss
-var viewer_default = '@charset "UTF-8";\n.exercise-viewer,\n.exercise-viewer * {\n  box-sizing: border-box;\n}\n\n.exercise-viewer {\n  --exercise-surface: var(--light, #fff);\n  --exercise-inset: color-mix(in srgb, var(--lightgray, #e5e5e5) 42%, var(--light, #fff));\n  --exercise-border: var(--lightgray, #d9d9d9);\n  --exercise-text: var(--dark, #242424);\n  --exercise-muted: var(--gray, #717171);\n  --exercise-input: var(--secondary, #245f9a);\n  --exercise-error: #b42318;\n  color: var(--exercise-text);\n  margin: 1.25rem 0;\n  min-width: 0;\n  font: inherit;\n}\n\n.exercise-titlebar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  margin-bottom: 0.75rem;\n}\n\n.exercise-name,\n.exercise-current-path,\n.exercise-output-path {\n  font-family: var(--codeFont, ui-monospace, SFMono-Regular, Consolas, monospace);\n}\n\n.exercise-action,\n.exercise-toolbar button,\n.exercise-help,\n.exercise-source-tabs button,\n.exercise-output-tabs button,\n.exercise-tree button {\n  appearance: none;\n  border: 1px solid var(--exercise-border);\n  border-radius: 0.25rem;\n  background: var(--exercise-surface);\n  color: var(--exercise-text);\n  font: inherit;\n  cursor: pointer;\n}\n\n.exercise-action {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  min-height: 2rem;\n  padding: 0.35rem 0.65rem;\n  text-decoration: none;\n  white-space: nowrap;\n}\n\n.exercise-action:hover,\n.exercise-action:focus-visible,\n.exercise-toolbar button:hover,\n.exercise-toolbar button:focus-visible,\n.exercise-tree button:hover,\n.exercise-tree button:focus-visible {\n  border-color: var(--exercise-muted);\n  outline: 2px solid color-mix(in srgb, var(--exercise-input) 38%, transparent);\n  outline-offset: 1px;\n}\n\n.exercise-shell {\n  display: grid;\n  grid-template-columns: 14rem minmax(0, 1fr);\n  overflow: hidden;\n  border: 1px solid var(--exercise-border);\n  border-radius: 0.4rem;\n  background: var(--exercise-surface);\n}\n\n.exercise-tree {\n  min-width: 0;\n  padding: 0.75rem 0.5rem;\n  border-right: 1px solid var(--exercise-border);\n  background: var(--exercise-inset);\n}\n\n.exercise-tree-title {\n  display: block;\n  padding: 0 0.5rem 0.65rem;\n  font-size: 0.82rem;\n}\n\n.exercise-tree-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.exercise-tree-list .exercise-tree-list {\n  padding-left: 0.85rem;\n}\n\n.exercise-tree summary,\n.exercise-tree-file {\n  width: 100%;\n  min-height: 1.85rem;\n  padding: 0.2rem 0.4rem;\n  overflow: hidden;\n  text-align: left;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.exercise-tree summary {\n  cursor: pointer;\n  font-size: 0.8rem;\n}\n\n.exercise-tree-file {\n  border-color: transparent !important;\n  background: transparent !important;\n  font-size: 0.8rem;\n}\n\n.exercise-tree-file.is-active {\n  background: color-mix(in srgb, var(--exercise-border) 60%, transparent) !important;\n  font-weight: 600;\n}\n\n.exercise-main {\n  min-width: 0;\n}\n\n.exercise-source-tabs {\n  display: flex;\n  min-height: 2.35rem;\n  overflow-x: auto;\n  border-bottom: 1px solid var(--exercise-border);\n  background: var(--exercise-inset);\n}\n\n.exercise-source-tabs button {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n  flex: 0 0 auto;\n  padding: 0.55rem 0.75rem;\n  border: 0;\n  border-radius: 0;\n  background: transparent;\n  font-size: 0.8rem;\n}\n\n.exercise-source-tabs button.is-active {\n  border-bottom: 2px solid var(--exercise-text);\n  background: var(--exercise-surface);\n  font-weight: 600;\n}\n\n.exercise-tab-close {\n  font-size: 1rem;\n  line-height: 1;\n}\n\n.exercise-selector {\n  display: none;\n  padding: 0.75rem;\n  border-bottom: 1px solid var(--exercise-border);\n}\n\n.exercise-selector select {\n  width: 100%;\n  min-height: 2.4rem;\n  border: 1px solid var(--exercise-border);\n  border-radius: 0.3rem;\n  background: var(--exercise-surface);\n  color: var(--exercise-text);\n  padding: 0.4rem 0.6rem;\n  font: inherit;\n}\n\n.exercise-preview-header {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n  min-height: 3rem;\n  padding: 0.6rem 0.75rem;\n  border-bottom: 1px solid var(--exercise-border);\n}\n\n.exercise-current-path {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  font-size: 0.78rem;\n}\n\n.exercise-toolbar {\n  display: flex;\n  flex: 0 0 auto;\n  gap: 0.25rem;\n}\n\n.exercise-toolbar button {\n  width: 2rem;\n  height: 2rem;\n  padding: 0;\n}\n\n.exercise-viewer[data-exercise-wrap=true] .exercise-source code,\n.exercise-viewer[data-exercise-wrap=true] .exercise-raw {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.exercise-file-panel > pre,\n.exercise-file-panel .shiki {\n  margin: 0;\n  border: 0;\n  border-radius: 0;\n}\n\n.exercise-file-panel .shiki code {\n  display: block;\n  padding: 1rem 0;\n  counter-reset: exercise-line;\n}\n\n.exercise-file-panel .shiki .line {\n  display: block;\n  min-height: 1.55rem;\n  padding: 0 0.9rem 0 3.6rem;\n  position: relative;\n  counter-increment: exercise-line;\n}\n\n.exercise-file-panel .shiki .line::before {\n  content: counter(exercise-line);\n  position: absolute;\n  left: 0.75rem;\n  width: 2rem;\n  color: var(--exercise-muted);\n  text-align: right;\n  font-size: 0.75rem;\n}\n\n.exercise-line-dim {\n  opacity: 0.48;\n}\n\n.exercise-line-highlight {\n  opacity: 1;\n  background: color-mix(in srgb, var(--exercise-accent, var(--exercise-input)) 10%, transparent);\n  box-shadow: inset 3px 0 var(--exercise-accent, var(--exercise-input));\n}\n\n.exercise-line-annotated::after {\n  content: "\u24D8";\n  margin-left: 0.6rem;\n  color: var(--exercise-input);\n}\n\n.exercise-raw,\n.exercise-terminal,\n.exercise-diff {\n  overflow: auto;\n  padding: 1rem;\n  background: var(--exercise-surface);\n  color: var(--exercise-text);\n  font-family: var(--codeFont, ui-monospace, SFMono-Regular, Consolas, monospace);\n  font-size: 0.84rem;\n  line-height: 1.6;\n}\n\n.exercise-source-notes {\n  display: grid;\n  gap: 0.35rem;\n  padding: 0.85rem 1rem;\n  border-top: 1px solid var(--exercise-border);\n}\n\n.exercise-source-notes p {\n  margin: 0;\n  font-size: 0.8rem;\n}\n\n.exercise-annotation {\n  color: var(--exercise-muted);\n}\n\n.exercise-highlight-note {\n  color: var(--exercise-accent, var(--exercise-input));\n}\n\n.exercise-output {\n  border-top: 1px solid var(--exercise-border);\n  background: var(--exercise-inset);\n}\n\n.exercise-output-heading {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.75rem;\n}\n\n.exercise-output-heading strong {\n  flex: 1 1 auto;\n}\n\n.exercise-help {\n  width: 1.6rem;\n  height: 1.6rem;\n  padding: 0;\n}\n\n.exercise-output-tabs {\n  display: flex;\n  overflow-x: auto;\n  padding: 0 0.75rem;\n}\n\n.exercise-output-tabs button {\n  padding: 0.5rem 0.75rem;\n  border: 0;\n  border-bottom: 1px solid var(--exercise-border);\n  border-radius: 0;\n  background: transparent;\n}\n\n.exercise-output-tabs button.is-active {\n  border-bottom: 2px solid var(--exercise-text);\n  font-weight: 600;\n}\n\n.exercise-output-path {\n  display: block;\n  padding: 0.7rem 1rem 0;\n  color: var(--exercise-muted);\n  font-size: 0.75rem;\n}\n\n.exercise-terminal {\n  margin: 0;\n  background: transparent;\n}\n\n.exercise-stream {\n  display: inline;\n}\n\n.exercise-stream-stdin {\n  color: var(--exercise-input);\n}\n\n.exercise-stream-stderr,\n.exercise-terminal-stderr {\n  color: var(--exercise-error);\n}\n\n.exercise-media {\n  display: grid;\n  place-items: center;\n  min-height: 13rem;\n  padding: 1rem;\n  background: var(--exercise-surface);\n}\n\n.exercise-media img,\n.exercise-media video,\n.exercise-media audio {\n  max-width: 100%;\n  max-height: 34rem;\n}\n\n.exercise-pdf iframe {\n  width: 100%;\n  min-height: 34rem;\n  border: 1px solid var(--exercise-border);\n}\n\n.exercise-binary,\n.exercise-viewer-state {\n  display: grid;\n  justify-items: start;\n  gap: 0.5rem;\n  padding: 1.25rem;\n  border: 1px solid var(--exercise-border);\n  border-radius: 0.35rem;\n  background: var(--exercise-inset);\n}\n\n.exercise-binary p,\n.exercise-viewer-state p {\n  margin: 0;\n}\n\n.exercise-muted {\n  color: var(--exercise-muted);\n  font-size: 0.8rem;\n}\n\n.exercise-comparison {\n  width: min(62rem, 100vw - 2rem);\n  max-height: calc(100vh - 2rem);\n  padding: 1rem;\n  overflow: auto;\n  border: 1px solid var(--exercise-border, #d9d9d9);\n  border-radius: 0.4rem;\n  background: var(--light, #fff);\n  color: var(--dark, #242424);\n}\n\n.exercise-comparison::backdrop {\n  background: rgba(0, 0, 0, 0.45);\n}\n\n.exercise-comparison-heading,\n.exercise-comparison-actions {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n}\n\n.exercise-comparison-heading h3 {\n  margin: 0;\n}\n\n.exercise-comparison-inputs {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 1rem;\n  margin: 1rem 0;\n}\n\n.exercise-comparison-field {\n  display: grid;\n  gap: 0.4rem;\n}\n\n.exercise-comparison-field textarea {\n  min-height: 10rem;\n  resize: vertical;\n  border: 1px solid var(--exercise-border, #d9d9d9);\n  background: var(--light, #fff);\n  color: var(--dark, #242424);\n  padding: 0.75rem;\n  font-family: var(--codeFont, ui-monospace, monospace);\n}\n\n.exercise-diff {\n  min-height: 5rem;\n  white-space: pre-wrap;\n}\n\n.exercise-diff-expected {\n  background: color-mix(in srgb, #c62b2b 18%, transparent);\n  text-decoration: line-through;\n}\n\n.exercise-diff-actual {\n  background: color-mix(in srgb, #218739 20%, transparent);\n  text-decoration: underline;\n}\n\n.exercise-diff-note {\n  color: var(--exercise-muted, #717171);\n}\n\n.sr-only {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n@media (max-width: 720px) {\n  .exercise-shell {\n    display: block;\n  }\n  .exercise-tree,\n  .exercise-source-tabs {\n    display: none;\n  }\n  .exercise-selector {\n    display: block;\n  }\n  .exercise-preview-header {\n    align-items: flex-start;\n    flex-direction: column;\n  }\n  .exercise-toolbar {\n    width: 100%;\n  }\n  .exercise-toolbar button {\n    flex: 1 1 0;\n  }\n  .exercise-comparison-inputs {\n    grid-template-columns: 1fr;\n  }\n}\n.exercise-layout-dropdown .exercise-shell {\n  display: block;\n}\n\n.exercise-layout-dropdown .exercise-tree,\n.exercise-layout-dropdown .exercise-source-tabs {\n  display: none;\n}\n\n.exercise-layout-dropdown .exercise-selector {\n  display: block;\n}\n\n@media (forced-colors: active) {\n  .exercise-line-highlight,\n  .exercise-tree-file.is-active,\n  .exercise-source-tabs button.is-active {\n    outline: 2px solid CanvasText;\n  }\n}';
+var viewer_default = '@charset "UTF-8";\n.exercise-viewer,\n.exercise-viewer * {\n  box-sizing: border-box;\n}\n\n.exercise-viewer {\n  --exercise-surface: var(--light, #fff);\n  --exercise-inset: color-mix(in srgb, var(--lightgray, #e5e5e5) 42%, var(--light, #fff));\n  --exercise-border: var(--lightgray, #d9d9d9);\n  --exercise-text: var(--dark, #242424);\n  --exercise-muted: var(--gray, #717171);\n  --exercise-input: var(--secondary, #245f9a);\n  --exercise-error: #b42318;\n  color: var(--exercise-text);\n  margin: 1.25rem 0;\n  min-width: 0;\n  font: inherit;\n}\n\n.exercise-titlebar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  margin-bottom: 0.75rem;\n}\n\n.exercise-name,\n.exercise-current-path,\n.exercise-output-path {\n  font-family: var(--codeFont, ui-monospace, SFMono-Regular, Consolas, monospace);\n}\n\n.exercise-action,\n.exercise-toolbar button,\n.exercise-help,\n.exercise-output-tabs button {\n  appearance: none;\n  border: 1px solid var(--exercise-border);\n  border-radius: 0.25rem;\n  background: var(--exercise-surface);\n  color: var(--exercise-text);\n  font: inherit;\n  cursor: pointer;\n}\n\n.exercise-action {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  min-height: 2rem;\n  padding: 0.35rem 0.65rem;\n  text-decoration: none;\n  white-space: nowrap;\n}\n\n.exercise-action:hover,\n.exercise-action:focus-visible,\n.exercise-toolbar button:hover,\n.exercise-toolbar button:focus-visible {\n  border-color: var(--exercise-muted);\n  outline: 2px solid color-mix(in srgb, var(--exercise-input) 38%, transparent);\n  outline-offset: 1px;\n}\n\n.exercise-shell {\n  display: block;\n  overflow: hidden;\n  border: 1px solid var(--exercise-border);\n  border-radius: 0.4rem;\n  background: var(--exercise-surface);\n}\n\n.exercise-main {\n  min-width: 0;\n}\n\n.exercise-selector {\n  display: block;\n  padding: 0.75rem;\n  border-bottom: 1px solid var(--exercise-border);\n}\n\n.exercise-selector select {\n  width: 100%;\n  min-height: 2.4rem;\n  border: 1px solid var(--exercise-border);\n  border-radius: 0.3rem;\n  background: var(--exercise-surface);\n  color: var(--exercise-text);\n  padding: 0.4rem 0.6rem;\n  font: inherit;\n}\n\n.exercise-preview-header {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n  min-height: 3rem;\n  padding: 0.6rem 0.75rem;\n  border-bottom: 1px solid var(--exercise-border);\n}\n\n.exercise-current-path {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  font-size: 0.78rem;\n}\n\n.exercise-toolbar {\n  display: flex;\n  flex: 0 0 auto;\n  gap: 0.25rem;\n}\n\n.exercise-toolbar button {\n  width: 2rem;\n  height: 2rem;\n  padding: 0;\n}\n\n.exercise-viewer[data-exercise-wrap=true] .exercise-source code,\n.exercise-viewer[data-exercise-wrap=true] .exercise-raw {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.exercise-file-panel > pre,\n.exercise-file-panel .shiki {\n  margin: 0;\n  border: 0;\n  border-radius: 0;\n}\n\n.exercise-file-panel .shiki code {\n  display: block;\n  padding: 1rem 0;\n  counter-reset: exercise-line;\n}\n\n.exercise-file-panel .shiki .line {\n  display: block;\n  min-height: 1.55rem;\n  padding: 0 0.9rem 0 3.6rem;\n  position: relative;\n  counter-increment: exercise-line;\n}\n\n.exercise-file-panel .shiki .line::before {\n  content: counter(exercise-line);\n  position: absolute;\n  left: 0.75rem;\n  width: 2rem;\n  color: var(--exercise-muted);\n  text-align: right;\n  font-size: 0.75rem;\n}\n\n.exercise-line-dim {\n  opacity: 0.48;\n}\n\n.exercise-line-highlight {\n  opacity: 1;\n  background: color-mix(in srgb, var(--exercise-accent, var(--exercise-input)) 10%, transparent);\n  box-shadow: inset 3px 0 var(--exercise-accent, var(--exercise-input));\n}\n\n.exercise-line-annotated::after {\n  content: "\u24D8";\n  margin-left: 0.6rem;\n  color: var(--exercise-input);\n}\n\n.exercise-raw,\n.exercise-terminal,\n.exercise-diff {\n  overflow: auto;\n  padding: 1rem;\n  background: var(--exercise-surface);\n  color: var(--exercise-text);\n  font-family: var(--codeFont, ui-monospace, SFMono-Regular, Consolas, monospace);\n  font-size: 0.84rem;\n  line-height: 1.6;\n}\n\n.exercise-source-notes {\n  display: grid;\n  gap: 0.35rem;\n  padding: 0.85rem 1rem;\n  border-top: 1px solid var(--exercise-border);\n}\n\n.exercise-source-notes p {\n  margin: 0;\n  font-size: 0.8rem;\n}\n\n.exercise-annotation {\n  color: var(--exercise-muted);\n}\n\n.exercise-highlight-note {\n  color: var(--exercise-accent, var(--exercise-input));\n}\n\n.exercise-output {\n  border-top: 1px solid var(--exercise-border);\n  background: var(--exercise-inset);\n}\n\n.exercise-output-heading {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.75rem;\n}\n\n.exercise-output-heading strong {\n  flex: 1 1 auto;\n}\n\n.exercise-help {\n  width: 1.6rem;\n  height: 1.6rem;\n  padding: 0;\n}\n\n.exercise-output-tabs {\n  display: flex;\n  overflow-x: auto;\n  padding: 0 0.75rem;\n}\n\n.exercise-output-tabs button {\n  padding: 0.5rem 0.75rem;\n  border: 0;\n  border-bottom: 1px solid var(--exercise-border);\n  border-radius: 0;\n  background: transparent;\n}\n\n.exercise-output-tabs button.is-active {\n  border-bottom: 2px solid var(--exercise-text);\n  font-weight: 600;\n}\n\n.exercise-output-path {\n  display: block;\n  padding: 0.7rem 1rem 0;\n  color: var(--exercise-muted);\n  font-size: 0.75rem;\n}\n\n.exercise-terminal {\n  margin: 0;\n  background: transparent;\n}\n\n.exercise-stream {\n  display: inline;\n}\n\n.exercise-stream-stdin {\n  color: var(--exercise-input);\n}\n\n.exercise-stream-stderr,\n.exercise-terminal-stderr {\n  color: var(--exercise-error);\n}\n\n.exercise-media {\n  display: grid;\n  place-items: center;\n  min-height: 13rem;\n  padding: 1rem;\n  background: var(--exercise-surface);\n}\n\n.exercise-media img,\n.exercise-media video,\n.exercise-media audio {\n  max-width: 100%;\n  max-height: 34rem;\n}\n\n.exercise-pdf iframe {\n  width: 100%;\n  min-height: 34rem;\n  border: 1px solid var(--exercise-border);\n}\n\n.exercise-binary,\n.exercise-viewer-state {\n  display: grid;\n  justify-items: start;\n  gap: 0.5rem;\n  padding: 1.25rem;\n  border: 1px solid var(--exercise-border);\n  border-radius: 0.35rem;\n  background: var(--exercise-inset);\n}\n\n.exercise-binary p,\n.exercise-viewer-state p {\n  margin: 0;\n}\n\n.exercise-muted {\n  color: var(--exercise-muted);\n  font-size: 0.8rem;\n}\n\n.exercise-comparison {\n  width: min(62rem, 100vw - 2rem);\n  max-height: calc(100vh - 2rem);\n  padding: 1rem;\n  overflow: auto;\n  border: 1px solid var(--exercise-border, #d9d9d9);\n  border-radius: 0.4rem;\n  background: var(--light, #fff);\n  color: var(--dark, #242424);\n}\n\n.exercise-comparison::backdrop {\n  background: rgba(0, 0, 0, 0.45);\n}\n\n.exercise-comparison-heading,\n.exercise-comparison-actions {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n}\n\n.exercise-comparison-heading h3 {\n  margin: 0;\n}\n\n.exercise-comparison-inputs {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 1rem;\n  margin: 1rem 0;\n}\n\n.exercise-comparison-field {\n  display: grid;\n  gap: 0.4rem;\n}\n\n.exercise-comparison-field textarea {\n  min-height: 10rem;\n  resize: vertical;\n  border: 1px solid var(--exercise-border, #d9d9d9);\n  background: var(--light, #fff);\n  color: var(--dark, #242424);\n  padding: 0.75rem;\n  font-family: var(--codeFont, ui-monospace, monospace);\n}\n\n.exercise-diff {\n  min-height: 5rem;\n  white-space: pre-wrap;\n}\n\n.exercise-diff-expected {\n  background: color-mix(in srgb, #c62b2b 18%, transparent);\n  text-decoration: line-through;\n}\n\n.exercise-diff-actual {\n  background: color-mix(in srgb, #218739 20%, transparent);\n  text-decoration: underline;\n}\n\n.exercise-diff-note {\n  color: var(--exercise-muted, #717171);\n}\n\n.sr-only {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n@media (max-width: 720px) {\n  .exercise-shell {\n    display: block;\n  }\n  .exercise-selector {\n    display: block;\n  }\n  .exercise-preview-header {\n    align-items: flex-start;\n    flex-direction: column;\n  }\n  .exercise-toolbar {\n    width: 100%;\n  }\n  .exercise-toolbar button {\n    flex: 1 1 0;\n  }\n  .exercise-comparison-inputs {\n    grid-template-columns: 1fr;\n  }\n}\n@media (forced-colors: active) {\n  .exercise-line-highlight {\n    outline: 2px solid CanvasText;\n  }\n}';
 
 // src/transformer.ts
 var defaults2 = {
@@ -9640,7 +9772,8 @@ var formatBytes = (size) => {
   if (size >= 1024) return `${Math.round(size / 1024)} KB`;
   return `${size} B`;
 };
-var preview = (file, visible) => {
+var preview = (exercise, file, visible) => {
+  const contentUrl = `/${exerciseDownloadPath(exercise, file.path)}`;
   const properties = {
     className: ["exercise-file-panel"],
     dataExerciseFile: file.path,
@@ -9659,28 +9792,28 @@ var preview = (file, visible) => {
   if (file.kind === "image") {
     return element("section", properties, [
       element("div", { className: ["exercise-media"] }, [
-        element("img", { src: file.publicUrl, alt: file.basename, loading: "lazy" })
+        element("img", { src: contentUrl, alt: file.basename, loading: "lazy" })
       ])
     ]);
   }
   if (file.kind === "audio") {
     return element("section", properties, [
       element("div", { className: ["exercise-media"] }, [
-        element("audio", { src: file.publicUrl, controls: true, preload: "metadata" })
+        element("audio", { src: contentUrl, controls: true, preload: "metadata" })
       ])
     ]);
   }
   if (file.kind === "video") {
     return element("section", properties, [
       element("div", { className: ["exercise-media"] }, [
-        element("video", { src: file.publicUrl, controls: true, preload: "metadata" })
+        element("video", { src: contentUrl, controls: true, preload: "metadata" })
       ])
     ]);
   }
   if (file.kind === "pdf") {
     return element("section", properties, [
       element("div", { className: ["exercise-media", "exercise-pdf"] }, [
-        element("iframe", { src: file.publicUrl, title: file.basename, loading: "lazy" })
+        element("iframe", { src: contentUrl, title: file.basename, loading: "lazy" })
       ])
     ]);
   }
@@ -9694,7 +9827,12 @@ var preview = (file, visible) => {
       ]),
       element(
         "a",
-        { className: ["exercise-action"], href: file.publicUrl, download: file.basename },
+        {
+          className: ["exercise-action"],
+          href: contentUrl,
+          download: file.basename,
+          dataRouterIgnore: true
+        },
         [text("Download file")]
       )
     ])
@@ -9720,7 +9858,7 @@ var viewer = (payload) => {
   return element(
     "div",
     {
-      className: ["exercise-viewer", `exercise-layout-${payload.layout}`],
+      className: ["exercise-viewer"],
       dataExercisePayload: encoded,
       dataExerciseWrap: payload.wordWrap ? "true" : "false"
     },
@@ -9731,19 +9869,18 @@ var viewer = (payload) => {
           "a",
           {
             className: ["exercise-action"],
-            href: payload.zipUrl,
+            // Quartz resolves HTML links from the content root. The deployment
+            // prefix belongs only to URLs used directly by the browser payload.
+            href: `/exercises/${encodeURIComponent(payload.exercise)}.zip`,
+            dataExerciseArchive: true,
+            dataRouterIgnore: true,
             download: `${payload.exercise}.zip`
           },
           [element("span", { ariaHidden: "true" }, [text("\u21E9")]), text(labels.downloadZip)]
         )
       ]),
       element("div", { className: ["exercise-shell"] }, [
-        element("aside", { className: ["exercise-tree"], ariaLabel: labels.files }, [
-          element("strong", { className: ["exercise-tree-title"] }, [text(payload.exercise)]),
-          element("div", { className: ["exercise-tree-body"] })
-        ]),
         element("div", { className: ["exercise-main"] }, [
-          element("div", { className: ["exercise-source-tabs"], role: "tablist" }),
           element("label", { className: ["exercise-selector"] }, [
             element("span", { className: ["sr-only"] }, [text(labels.files)]),
             element("select", { dataExerciseSelector: true })
@@ -9796,7 +9933,9 @@ var viewer = (payload) => {
           element(
             "div",
             { className: ["exercise-previews"] },
-            payload.files.map((file) => preview(file, file.path === payload.entrypoint))
+            payload.files.map(
+              (file) => preview(payload.exercise, file, file.path === payload.entrypoint)
+            )
           ),
           element("div", { className: ["exercise-source-notes"], hidden: true }),
           element("div", { className: ["exercise-output"], hidden: true })
@@ -9827,7 +9966,9 @@ var replaceExercises = async (ctx, tree, options) => {
   for (const item of work) {
     const fence = parseExerciseFence(item.source);
     if (!fence) {
-      item.parent.children[item.index] = state("Invalid exercise path");
+      item.parent.children[item.index] = state(
+        "Invalid exercise placement. Check exercise, optional entrypoint and boolean word-wrap; paths must stay inside the project."
+      );
       continue;
     }
     const payload = await loadViewerPayload(ctx, fence, options);
@@ -10553,47 +10694,104 @@ function zipSync(data, opts) {
   wzf(out, o, files.length, cdl, oe);
   return out;
 }
-var emitExerciseArchives = async (contentRoot, outputRoot) => {
-  const root = path4.resolve(contentRoot, EXERCISE_ROOT);
+var writeOutput = async (outputRoot, relative, bytes) => {
+  relative = path6.normalize(relative);
+  await fs4.mkdir(outputRoot, { recursive: true });
+  const realRoot = await fs4.realpath(outputRoot);
+  let directory = outputRoot;
+  let expected = realRoot;
+  for (const segment of path6.dirname(relative).split(path6.sep)) {
+    directory = path6.join(directory, segment);
+    expected = path6.join(expected, segment);
+    await fs4.mkdir(directory).catch((error) => {
+      if (error.code !== "EEXIST") throw error;
+    });
+    if (await fs4.realpath(directory) !== expected)
+      throw new Error("Exercise destination must stay inside the output directory.");
+  }
+  const destination = path6.join(outputRoot, relative);
+  const existing = await fs4.lstat(destination).catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (existing && (!existing.isFile() || existing.isSymbolicLink()))
+    throw new Error("Exercise destination must be a regular file.");
+  await fs4.writeFile(destination, bytes);
+  return destination.replace(/\\/g, "/");
+};
+var emitExerciseOutputs = async (contentRoot, outputRoot, includeRawFiles) => {
+  const root = path6.resolve(contentRoot, EXERCISE_ROOT);
   const emitted = [];
   let exercises;
   try {
-    exercises = await fs3.readdir(root, { withFileTypes: true });
-  } catch {
-    return emitted;
+    exercises = await fs4.readdir(root, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === "ENOENT") return emitted;
+    throw error;
   }
   for (const exercise of exercises.sort((a, b) => a.name.localeCompare(b.name))) {
     if (!exercise.isDirectory() || !normalizeExerciseName(exercise.name)) continue;
-    const directory = path4.join(root, exercise.name);
+    const directory = path6.join(root, exercise.name);
+    if (await fs4.realpath(directory) !== path6.join(await fs4.realpath(contentRoot), EXERCISE_ROOT, exercise.name))
+      throw new Error("Exercise archive source must stay inside the content directory.");
     const manifest = await readExerciseManifest(directory);
     const archiveEntries = {};
     for (const relative of await listExercisePaths(directory)) {
       if (matchesAny(relative, manifest.files["exclude-from-quartz"])) continue;
       const source = new Uint8Array(
-        await fs3.readFile(path4.join(directory, ...relative.split("/")))
+        await fs4.readFile(path6.join(directory, ...relative.split("/")))
       );
-      archiveEntries[`${exercise.name}/${relative}`] = injectAnnotations(
-        source,
-        relative,
-        manifest.annotations
-      );
+      const exported = injectAnnotations(source, relative, manifest.annotations);
+      archiveEntries[`${exercise.name}/${relative}`] = exported;
+      emitted.push(
+          await writeOutput(outputRoot, exerciseDownloadPath(exercise.name, relative), exported)
+        );
     }
-    const destination = path4.join(outputRoot, "exercises", `${exercise.name}.zip`);
-    await fs3.mkdir(path4.dirname(destination), { recursive: true });
-    await fs3.writeFile(destination, zipSync(archiveEntries, { level: 6 }));
-    emitted.push(destination.replace(/\\/g, "/"));
+    emitted.push(
+      await writeOutput(
+        outputRoot,
+        path6.join("exercises", `${exercise.name}.zip`),
+        zipSync(archiveEntries, { level: 6 })
+      )
+    );
   }
   return emitted;
 };
 var emitter = (userOptions) => {
   ({ ...userOptions });
+  const owned = /* @__PURE__ */ new WeakMap();
+  const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+  const emit = async (ctx, retire) => {
+    const root = path6.resolve(ctx.argv.output);
+    const previous = owned.get(ctx);
+    const emitted = await emitExerciseOutputs(ctx.argv.directory, ctx.argv.output);
+    const current = /* @__PURE__ */ new Map();
+    for (const file of emitted) current.set(path6.resolve(file), hash(await fs4.readFile(file)));
+    if (retire && previous?.root === root) {
+      for (const [file, expected] of previous.files) {
+        if (current.has(file)) continue;
+        const stat = await fs4.lstat(file).catch((error) => {
+          if (error.code === "ENOENT") return null;
+          throw error;
+        });
+        if (!stat) continue;
+        if (!stat.isFile() || stat.isSymbolicLink() || await fs4.realpath(path6.dirname(file)) !== path6.join(await fs4.realpath(root), path6.dirname(path6.relative(root, file))) || hash(await fs4.readFile(file)) !== expected)
+          throw new Error(
+            "A retired exercise output changed outside this emitter; it was preserved."
+          );
+        await fs4.unlink(file);
+      }
+    }
+    owned.set(ctx, { root, files: current });
+    return emitted;
+  };
   return {
     name: "ExerciseArchiveEmitter",
     async emit(ctx) {
-      return emitExerciseArchives(ctx.argv.directory, ctx.argv.output);
+      return emit(ctx, false);
     },
     async *partialEmit(ctx) {
-      for (const filePath of await emitExerciseArchives(ctx.argv.directory, ctx.argv.output)) {
+      for (const filePath of await emit(ctx, true)) {
         yield filePath;
       }
     }
@@ -10601,21 +10799,21 @@ var emitter = (userOptions) => {
 };
 var applyExerciseIgnorePatterns = async (config, contentDirectory = "content") => {
   if (!config?.configuration) return;
-  const exerciseRoot = path4.resolve(contentDirectory, EXERCISE_ROOT);
+  const exerciseRoot = path6.resolve(contentDirectory, EXERCISE_ROOT);
   const ignorePatterns = config.configuration.ignorePatterns ?? [];
   config.configuration.ignorePatterns = ignorePatterns;
   const patterns = new Set(ignorePatterns);
   patterns.add(`${EXERCISE_ROOT}/*/${MANIFEST_FILE}`);
   let entries;
   try {
-    entries = await fs3.readdir(exerciseRoot, { withFileTypes: true });
+    entries = await fs4.readdir(exerciseRoot, { withFileTypes: true });
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
     entries = [];
   }
   for (const entry of entries) {
     if (!entry.isDirectory() || !normalizeExerciseName(entry.name)) continue;
-    const manifest = await readExerciseManifest(path4.join(exerciseRoot, entry.name));
+    const manifest = await readExerciseManifest(path6.join(exerciseRoot, entry.name));
     for (const excluded of manifest.files["exclude-from-quartz"]) {
       patterns.add(`${EXERCISE_ROOT}/${entry.name}/${excluded}`);
     }

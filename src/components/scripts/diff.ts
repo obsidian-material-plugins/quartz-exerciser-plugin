@@ -3,7 +3,7 @@ const visible = (value: string) =>
 
 type DiffPart = { kind: "same" | "expected" | "actual"; value: string };
 
-const compact = (parts: DiffPart[]): DiffPart[] => {
+const coalesce = (parts: DiffPart[]): DiffPart[] => {
   const result: DiffPart[] = [];
   for (const part of parts) {
     const previous = result.at(-1);
@@ -48,7 +48,7 @@ export const characterDiff = (expected: string, actual: string): DiffPart[] => {
   }
   while (left < expected.length) parts.push({ kind: "expected", value: expected[left++]! });
   while (right < actual.length) parts.push({ kind: "actual", value: actual[right++]! });
-  return compact(parts);
+  return coalesce(parts);
 };
 
 export const appendDiff = (target: HTMLElement, expected: string, actual: string) => {
